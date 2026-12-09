@@ -197,5 +197,4 @@ after it.
 - **Don't invent answers.** Missing info gets a `<TODO: ...>` marker or a follow-up
   question, never a confident guess.
 - **Don't pre-bloat.** Three populated files beat seven empty ones. The extras are opt-in.
-- **`date` reads the shell's timezone.** If `progress.md`'s first entry looks a day off from
-  the user's local date, that's the shell clock, not a bug — don't hand-correct it.
+- **Use the user's time zone for dated progress.** A shell date in another time zone may be a day different. Resolve the user's local date from the session or a timezone-aware clock; do not preserve an incorrect date because the host uses UTC.

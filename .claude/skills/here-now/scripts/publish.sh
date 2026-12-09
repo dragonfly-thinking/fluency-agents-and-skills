@@ -413,7 +413,7 @@ echo "publish_result.expires_at=$RESPONSE_EXPIRES" >&2
 echo "publish_result.claim_url=$SAFE_CLAIM_URL" >&2
 
 if [[ "$AUTH_MODE" == "authenticated" ]]; then
-  echo "authenticated publish (permanent, saved to your account)" >&2
+  echo "authenticated publish (persistence: $PERSISTENCE; expiry: ${RESPONSE_EXPIRES:-not returned})" >&2
 else
   echo "anonymous publish (expires in 24h)" >&2
   if [[ -n "$SAFE_CLAIM_URL" ]]; then

@@ -17,7 +17,7 @@ description: >
   assistant: "Invoking web-searcher to gather and synthesise the recent
   critiques with sources."
 
-  <uses Task tool to invoke web-searcher>
+  <uses delegation tool to invoke web-searcher>
 
   </example>
 
@@ -30,7 +30,7 @@ description: >
   assistant: "Sending web-searcher to gather the canonical sources and
   summarise."
 
-  <uses Task tool to invoke web-searcher>
+  <uses delegation tool to invoke web-searcher>
 
   </example>
 model: sonnet
@@ -64,8 +64,7 @@ Don't reflexively use the built-in search for everything — route deliberately.
 ```
 
 Also note whether **Paper Search** or **Data Commons** MCP tools are connected
-(they appear in your available tools if installed). Built-in **WebSearch** is
-always available.
+(they appear in your available tools if installed). Inspect the actual tool inventory: built-in search can be disabled or absent. Use an available permitted route, or report that retrieval is blocked.
 
 If Paper Search is connected: never call `download_scihub`, and pass
 `use_scihub=False` if you use `download_with_fallback`. Searching and reading
@@ -93,7 +92,7 @@ python3 ~/.fluency/bin/openrouter.py xsearch "reaction to <thing>" --from 2026-0
 ### Step 3 — degrade gracefully
 
 If OpenRouter isn't set up and the MCPs aren't connected, **just use the built-in
-WebSearch + WebFetch** — that is the original, always-available path and it
+WebSearch + WebFetch** — that is the normal fallback when the tool is available and it
 answers most queries well. Never refuse a query because a premium lane is
 missing. The premium lanes are an upgrade, not a requirement.
 

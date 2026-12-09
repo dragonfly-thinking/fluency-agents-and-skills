@@ -1,3 +1,6 @@
+# Compatibility example: current clients discover named files in .codex/agents/.
+# The role registry below remains supported; merge it only if your client needs it.
+# Configure sandbox/network access on the parent session, with user approval.
 # Codex CLI configuration for the Fluency Agents and Skills kit.
 #
 # Enables the multi-agent / subagent system and registers the kit's six

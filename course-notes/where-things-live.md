@@ -26,7 +26,7 @@ Everything is a folder. Their workspace is a folder, a project is a folder, your
 |---|---|---|
 | Orientation file | `~/.claude/CLAUDE.md` · `~/.codex/AGENTS.md` | `CLAUDE.md` / `AGENTS.md` in the folder |
 | Subagents | `~/.claude/agents/` · `~/.codex/agents/` | `.claude/agents/` · `.codex/agents/` |
-| Skills | `~/.claude/skills/` · `~/.codex/skills/` | `.claude/skills/` · `.codex/skills/` |
+| Skills | `~/.claude/skills/` · `~/.agents/skills/` | `.claude/skills/` · `.agents/skills/` |
 | Available | Everywhere | Only inside that folder |
 
 **The point users get backwards: the files add together.** Starting a session in a folder means reading every orientation file from that folder up to home and **concatenating** them. Global first, then each one below.

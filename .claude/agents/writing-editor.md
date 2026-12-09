@@ -1,6 +1,6 @@
 ---
 name: writing-editor
-description: Use this agent to improve a draft for clarity, grammar, structure, and tone — without rewriting it in a different voice. Covers everything from typos to weak transitions to muddled paragraphs. Invoke for emails, briefing notes, abstracts, proposals, blog posts, or any draft the user is about to send or publish.\n\n<example>\nuser: "Can you tidy this paragraph up before I send it?"\nassistant: "Invoking writing-editor for a clarity-and-grammar pass."\n<uses Task tool to invoke writing-editor>\n</example>\n\n<example>\nuser: "Proofread this draft briefing note."\nassistant: "Delegating to writing-editor — it covers proofreading plus clarity and structure."\n<uses Task tool to invoke writing-editor>\n</example>
+description: "Use this agent to improve a draft for clarity, grammar, structure, and tone — without rewriting it in a different voice. Covers everything from typos to weak transitions to muddled paragraphs. Invoke for emails, briefing notes, abstracts, proposals, blog posts, or any draft the user is about to send or publish.\n\n<example>\nuser: \"Can you tidy this paragraph up before I send it?\"\nassistant: \"Invoking writing-editor for a clarity-and-grammar pass.\"\n<uses delegation tool to invoke writing-editor>\n</example>\n\n<example>\nuser: \"Proofread this draft briefing note.\"\nassistant: \"Delegating to writing-editor — it covers proofreading plus clarity and structure.\"\n<uses delegation tool to invoke writing-editor>\n</example>"
 model: sonnet
 color: green
 ---

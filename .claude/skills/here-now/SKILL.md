@@ -25,15 +25,7 @@ Use here.now for two jobs:
 - **Sites**: publish websites and files at `{slug}.here.now`.
 - **Drives**: store private agent files in cloud folders.
 
-> ⚠️ **A Site is public. Check before you publish.** Anyone with the URL can read
-> it — there is no password, and a signed-in user's Sites can also appear on their
-> public here.now profile. Before publishing anything that came from the user's own
-> files, ask yourself whether it contains client material, personal data, unpublished
-> work or anything under NDA — and if there's any doubt, **ask the user first and say
-> plainly that the result will be publicly reachable**. Use a **Drive** instead when
-> the goal is storage rather than sharing. Publishing is easy to do and hard to
-> un-do: the URL may already have been copied, indexed or cached by the time anyone
-> notices.
+> **Choose the audience before publishing.** Sites default to anyone with the link. Current here.now documentation also supports password and restricted-email/domain access on authenticated Sites. Check the live access mode; authentication alone does not make a Site private. Use only content the user has authorised for the chosen destination, and test the recipient view after changing access. Use a Drive when the goal is private file storage rather than a website.
 
 To install or update (recommended): `npx skills add heredotnow/skill --skill here-now -g`
 
@@ -116,10 +108,10 @@ Every signed-in account has a default Drive named `My Drive`.
 
 ```bash
 ./scripts/drive.sh default
-./scripts/drive.sh ls My Drive
-./scripts/drive.sh put My Drive notes/today.md --from ./notes/today.md
-./scripts/drive.sh cat My Drive notes/today.md
-./scripts/drive.sh share My Drive --perms write --prefix notes/ --ttl 7d
+./scripts/drive.sh ls "My Drive"
+./scripts/drive.sh put "My Drive" notes/today.md --from ./notes/today.md
+./scripts/drive.sh cat "My Drive" notes/today.md
+./scripts/drive.sh share "My Drive" --perms write --prefix notes/ --ttl 7d
 ```
 
 Use scoped Drive tokens for agent-to-agent handoff. If you receive a `herenow_drive` share block, use its `token` as `Authorization: Bearer <token>` against `api_base`, respect `pathPrefix` when present, and preserve ETags on writes. A `pathPrefix` of `null` means full-Drive access. If the skill is available, prefer `./scripts/drive.sh`; otherwise call the listed API operations directly.
@@ -151,7 +143,7 @@ For published sites:
 
 - Always share the `siteUrl` from the current script run.
 - Read and follow `publish_result.*` lines from script stderr to determine auth mode.
-- When `publish_result.auth_mode=authenticated`: tell the user the site is **permanent** and saved to their account. No claim URL is needed.
+- For an authenticated run, report the actual `publish_result.persistence` and expiry rather than inferring permanence from the API key. Prefer the final response's publishStatus when available; if the receipt is ambiguous, say the lifetime was not verified.
 - When `publish_result.auth_mode=anonymous`: tell the user the site **expires in 24 hours**. Share the claim URL (if `publish_result.claim_url` is non-empty and starts with `https://`) so they can keep it permanently. Warn that claim tokens are only returned once and cannot be recovered.
 - Never tell the user to inspect `.herenow/state.json` for claim URLs or auth status.
 

@@ -6,13 +6,13 @@ description: |
   <example>
   user: "I need to launch the newsletter relaunch by mid-June. Help me break this down."
   assistant: "Invoking project-planner to decompose this into milestones and tasks."
-  <uses Task tool to invoke project-planner>
+  <uses delegation tool to invoke project-planner>
   </example>
   
   <example>
   user: "Q3 planning — three big bets. Can you turn this into a real plan?"
   assistant: "Delegating to project-planner."
-  <uses Task tool to invoke project-planner>
+  <uses delegation tool to invoke project-planner>
   </example>
 model: sonnet
 color: cyan

@@ -41,8 +41,8 @@ mkdir -p ~/.claude/agents ~/.claude/skills
 cp -R .claude/agents/* ~/.claude/agents/ && cp -R .claude/skills/* ~/.claude/skills/
 
 # Codex (then merge .codex/config.toml's [agents.*] blocks into ~/.codex/config.toml)
-mkdir -p ~/.codex/agents ~/.codex/skills
-cp -R .codex/agents/* ~/.codex/agents/ && cp -R .codex/skills/* ~/.codex/skills/
+mkdir -p ~/.codex/agents ~/.agents/skills
+cp -R .codex/agents/* ~/.codex/agents/ && cp -R .agents/skills/* ~/.agents/skills/
 ```
 
 Start a new session and the skills/agents are live. See [`AGENTS.md`](AGENTS.md) for verification and runtime notes.
@@ -124,7 +124,8 @@ Short how-tos for the questions that came up most in the course — written so y
 │   ├── AGENTS.md
 │   ├── config.toml            #   registers the agent roles (multi_agent = true)
 │   ├── agents/                #   6 agent-role personas (.toml, via config_file)
-│   └── skills/                #   15 skills (Codex ships its own skill-creator)
+├── .agents/
+│   └── skills/                #   15 Codex skills (first-party skill-creator is not duplicated)
 ├── fluency-checklist.md       # What's worth setting up, and what you've done
 │                              #   (template; the live copy goes to ~/.claude/)
 ├── course-notes/              # Reference library — 14 topic modules + snippets
@@ -139,7 +140,7 @@ Both runtimes have skills and subagents, configured differently:
 
 | | Claude Code | Codex |
 |---|---|---|
-| Skills | `.claude/skills/<name>/SKILL.md` | `.codex/skills/<name>/SKILL.md` (same format) |
+| Skills | `.claude/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` (same format) |
 | Subagents | `.claude/agents/<name>.md` (markdown) | `.codex/agents/<name>.toml`, registered in `.codex/config.toml` |
 | Subagent routing | automatic | explicit — *"use the web_searcher agent to…"* |
 

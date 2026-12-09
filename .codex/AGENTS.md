@@ -1,13 +1,13 @@
 # Fluency Agents and Skills — Codex kit
 
-The Codex-side of the kit. Codex (0.130+) has a full skills system using the **same `SKILL.md` format** as Claude Code, **and** a first-class agent-role system — so this mirrors the sibling `.claude/` folder closely: skills are skills, and the subagents are real Codex agent roles.
+The Codex-side agent definitions live here; portable skills now live in the sibling `.agents/skills/`. Current clients discover named TOML agents under `.codex/agents/` or `~/.codex/agents/`. The configuration reference also retains `[agents.*].config_file` registration for compatibility. Check the installed client before migrating an existing setup.
 
 ## The mapping
 
 | Claude Code | Codex equivalent here | Note |
 |-------------|----------------------|------|
-| `.claude/skills/<name>/SKILL.md` | `.codex/skills/<name>/SKILL.md` | Identical format: `name` + `description` frontmatter, markdown body. Codex reads only the frontmatter to decide when to trigger. |
-| `.claude/agents/<name>.md` (subagent personas) | `[agents.<name>]` in **`.codex/config.toml`** → `config_file` → **`.codex/agents/<name>.toml`** | Codex agent roles are TOML, not markdown. `config.toml` registers each role (`description` + `config_file`); the role file holds `developer_instructions` (the persona), `model_reasoning_effort`, `sandbox_mode`. Role keys are snake_case (Dragonfly house convention); file names stay hyphenated. |
+| `.claude/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` | Identical format: `name` + `description` frontmatter, markdown body. Codex reads only the frontmatter to decide when to trigger. |
+| `.claude/agents/<name>.md` (subagent personas) | `[agents.<name>]` in **`.codex/config.toml`** → `config_file` → **`.codex/agents/<name>.toml`** | Codex agent roles are TOML, not markdown. `config.toml` registers each role (`description` + `config_file`); the role file holds `name`, `description`, `developer_instructions` and optional model/effort settings. Parent-session permissions apply; `sandbox_mode` in this file is not a separate enforced boundary. Role keys are snake_case (Dragonfly house convention); file names stay hyphenated. |
 | `CLAUDE.md` | `AGENTS.md` (this file) | Codex reads `AGENTS.md` for project instructions. |
 
 ## Agent roles (`.codex/config.toml` + `.codex/agents/`)
@@ -21,9 +21,9 @@ The Codex-side of the kit. Codex (0.130+) has a full skills system using the **s
 | `vault_librarian` | `agents/vault-librarian.toml` | Finds relevant local notes/files |
 | `web_searcher` | `agents/web-searcher.toml` | Multi-query web research with citations |
 
-In Codex, subagents are invoked **explicitly** — *"use the web_searcher agent to find sources on X"*. Skills that delegate name the role; Codex loads the persona from the role's TOML.
+Ask for subagents explicitly, or let applicable project/skill instructions request delegation — *"use the web_searcher agent to find sources on X"*. Skills that delegate name the role; Codex loads the persona from the role's TOML.
 
-## Skills here
+## Skills in the sibling .agents folder
 
 Same skills as the Claude side minus `skill-creator` (Codex ships its own first-party one — installing a second would shadow it), so 15. Skills that delegate to a role:
 
@@ -45,14 +45,20 @@ Same skills as the Claude side minus `skill-creator` (Codex ships its own first-
 ├── AGENTS.md
 ├── config.toml          ← [features] multi_agent + 6 [agents.*] registrations
 ├── agents/              ← 6 agent-role personas (.toml; the source of truth)
+
+.agents/
 └── skills/              ← 15 skills (SKILL.md per folder)
 ```
 
 ## Discovery — read this before installing
 
-- **Skills:** Codex auto-discovers skills in `$CODEX_HOME/skills` (`~/.codex/skills`). It also reads a **project config layer**, but if your build doesn't pick up project-local `.codex/skills/`, copy them: `cp -R .codex/skills/* ~/.codex/skills/`.
-- **Agent roles:** registered in `.codex/config.toml` (`[agents.*]` → `config_file`), personas in `.codex/agents/*.toml`. Codex loads roles from the config layers (Managed / User / project). If your build only reads roles from `~/.codex/config.toml`, merge the `[features]` + `[agents.*]` blocks into that file and copy the `agents/` folder beside it. Verify with `codex` → `/status`, or check that a `spawn_agent` with `agent_role: "web_searcher"` resolves.
+- **Skills:** current local clients discover repository `.agents/skills/` and personal `~/.agents/skills/`. Copy full directories, preserving supporting files and tailored versions. Hosted Work uses its own skill/plugin install route; a local copy is not proof of hosted discovery.
+- **Agent roles:** current clients discover named TOMLs in `.codex/agents/` or `~/.codex/agents/`. The config reference retains role registrations for compatibility. Verify by asking the runtime to start the named web_searcher on a bounded task and inspect its result; do not rely on a hard-coded tool parameter from another client version.
 
 ## Note on the fact-checker
 
 The `fact_checker` role verifies claims via **web search** against authoritative primary sources (official statistical agencies, World Bank/OECD/WHO, primary documents). Make sure web search is enabled in the Codex session; if it isn't, the role marks claims "Unverifiable" rather than inventing a verification.
+
+## Verify current discovery
+
+Start a fresh session, list one supplied skill and one named agent, then run a bounded task with each. A copied file is not a successful runtime test. A fresh agent is not automatically blind: use a source-only brief and check inherited instructions or memory.

@@ -31,7 +31,7 @@ If you are ever unsure whether a file is theirs or ours: **it's theirs.** Ask.
 - **6 agents** (specialists a skill can delegate to): `critical-friend`, `fact-checker`, `writing-editor`, `project-planner`, `vault-librarian`, `web-searcher`
 - **16 skills** (verbs the user invokes): `setup-workspace`, `new-project`, `proofread`, `critical-review`, `research-brief`, `premortem`, `daily-brief`, `visual-explainer`, `slides`, `canvas-design`, `pdf-create`, `here-now`, `verify-work`, `convert-docs`, `skill-creator` *(Claude only — Codex has its own built in)*, `browser-agent`
 
-The repo ships both `.claude/` (Claude Code format) and `.codex/` (Codex format). Install the one matching the runtime. The repo also carries `course-notes/` (the reference library — 14 topic modules organised by subject rather than by running order, plus `agents-md-snippets.md`, standing instructions for their orientation file), `guides/` (plain-English how-tos: GitHub, file conversion, folder guardrails, phone, VS Code, browser automation), and `mcp/` (external-connection setup guides) — these stay in the repo rather than being installed; see the wrap-up step.
+The repo ships `.claude/` for Claude agents/skills, `.agents/skills/` for current local Codex skills, and `.codex/agents/` for Codex agents. Install the matching runtime files. The repo also carries `course-notes/` (the reference library — 14 topic modules organised by subject rather than by running order, plus `agents-md-snippets.md`, standing instructions for their orientation file), `guides/` (plain-English how-tos: GitHub, file conversion, folder guardrails, phone, VS Code, browser automation), and `mcp/` (external-connection setup guides) — these stay in the repo rather than being installed; see the wrap-up step.
 
 **One file *is* copied out of the repo:** `fluency-checklist.md` → `~/.claude/fluency-checklist.md` (or `~/.codex/`). It lives outside the kit folder deliberately, so updating the kit never wipes the user's progress. See the wrap-up step for the copy rule.
 
@@ -156,60 +156,21 @@ Claude Code auto-discovers `~/.claude/agents/` and `~/.claude/skills/`. Restart 
 
 ## Codex install
 
-Codex needs three things: the skills, the agent role files, and the `[agents.*]` registrations merged into the user's config.
+Current Codex discovers skills in `~/.agents/skills/` and named agent TOMLs in `~/.codex/agents/`. Copy the full skill folders and the six named agent files. The configuration reference still supports `[agents.*]` registrations for compatibility; merge them only when the installed client requires that route, after backing up the existing config.
 
-**Run the same collision check as the Claude section above** — against `~/.codex/skills` and `~/.codex/agents` — before copying. Same reasoning, same three choices to offer.
+**Run the same collision check as the Claude section above** — against `~/.agents/skills` and `~/.codex/agents` — before copying. Same reasoning, same three choices to offer.
 
 ```bash
-mkdir -p ~/.codex/skills ~/.codex/agents
-cp -R .codex/skills/*  ~/.codex/skills/
+mkdir -p ~/.agents/skills ~/.codex/agents
+cp -R .agents/skills/*  ~/.agents/skills/
 cp -R .codex/agents/*  ~/.codex/agents/
 ```
 
-Then **merge** the agent registrations into `~/.codex/config.toml`. This is the only step that
-hand-edits an existing config file, so **back it up first** — if the file ends up malformed,
-Codex may not start, and the user is mid-session with no way back:
+Current clients discover the six agent files by their `name` fields. Start a fresh session, ask it to list a supplied skill and a named agent, then run one bounded task with each.
 
-```bash
-[ -f ~/.codex/config.toml ] && cp ~/.codex/config.toml "$HOME/.codex/config.toml.bak-$(date +%Y%m%d-%H%M%S)"
-```
+The configuration reference still supports `[agents.<name>].config_file`; older clients may need the registry in `.codex/config.toml`. If that route is needed, back up the existing user config and merge only the missing agent blocks. Never overwrite the file or copy a network setting silently. Configure permissions on the parent session: a custom agent's `sandbox_mode` field does not enforce a separate boundary.
 
-Do NOT overwrite the file — the user may already have config. Ensure `[features] multi_agent = true` is present, then append any `[agents.*]` blocks from this repo's `.codex/config.toml` that aren't already there. The blocks look like:
-
-```toml
-[features]
-multi_agent = true
-
-[agents.critical_friend]
-description = "..."
-config_file = "agents/critical-friend.toml"
-# ...and the other five agents
-```
-
-Read `.codex/config.toml` for the exact blocks and copy them verbatim.
-
-**One more block, and it needs the user's permission.** `.codex/config.toml` also contains:
-
-```toml
-[sandbox_workspace_write]
-network_access = true
-```
-
-Without it, the premium search lanes fail with connection errors that look like a broken API key.
-With it, Codex can reach the network from inside its workspace sandbox. **That is a real change to
-how sandboxed their machine is, so say so in plain English and ask** — something like: *"The kit
-needs one setting changed so the research tools can reach the internet from inside Codex's
-sandbox. It's needed for web search to work. Happy for me to set it?"* If they'd rather not, skip
-it and tell them which skills won't work (`research-brief`, `daily-brief`, and the
-`web-searcher` agent's paid lanes). Never set it silently — some participants are on managed work
-laptops where that isn't their decision to make.
-
-**Verify** by reading the merged file back (`grep -A2 '^\[agents\.' ~/.codex/config.toml`) and
-confirming all six agents plus `multi_agent = true` are present. Don't tell the user to run
-`/status` — that's a slash command inside the Codex interface, and you're already inside it.
-In Codex, subagents are invoked **explicitly** — e.g. *"use the web_searcher agent to find sources on X"*. See `.codex/AGENTS.md` for the full Codex mapping.
-
----
+If a shell-backed research route fails, distinguish a missing tool, blocked network and authentication error before proposing a change. Ask before broadening network access; on a managed device the user may need their administrator. Built-in search and connected tools can remain available even when shell networking is blocked.
 
 ## The here-now skill (special)
 
@@ -219,7 +180,7 @@ In Codex, subagents are invoked **explicitly** — e.g. *"use the web_searcher a
 npx skills add heredotnow/skill --skill here-now -g
 ```
 
-No API key is needed for anonymous publishing (URLs expire in 24h). For permanent URLs, the skill walks the user through an email sign-in to get a key — see `.codex/skills/here-now/SKILL.md`.
+No API key is needed for anonymous publishing (URLs expire in 24h). For permanent URLs, the skill walks the user through an email sign-in to get a key — see `.agents/skills/here-now/SKILL.md`.
 
 ---
 

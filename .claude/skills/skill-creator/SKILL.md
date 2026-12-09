@@ -86,12 +86,12 @@ Skills are reusable across many situations. Give Claude the information it needs
 
 ### Think Through Setup
 
-Some skills need user-specific context (which Slack channel, which database, API keys). Use a `config.json` pattern:
+Some skills need user-specific context. Keep non-secret settings in a user-owned persistent data directory, not the installed package, and keep credentials in the runtime's supported secret store. Use a `config.json` pattern:
 
 ```markdown
 ## First Run Setup
 
-If `config.json` doesn't exist in this skill directory, ask the user:
+If the user-owned config is missing and the answers are not already known, ask the user:
 1. Which Slack channel to post standups to
 2. Their GitHub username for activity aggregation
 
@@ -103,11 +103,11 @@ Save to `config.json`:
 Subsequent runs read the config automatically.
 ```
 
-To present structured choices, instruct Claude to use the `AskUserQuestion` tool.
+Use a structured question tool when the runtime exposes one; otherwise ask in ordinary chat. A delegated worker may need the parent to ask.
 
 ### The Description Field Is for the Model
 
-When Claude starts a session, it scans every skill's `name + description` to decide relevance. The description isn't a summary — it's a **trigger specification**. Be specific about when to activate, and slightly "pushy" to counter Claude's tendency to under-trigger:
+When Claude starts a session, it scans every skill's `name + description` to decide relevance. The description is a **trigger specification**. State when to activate and when not to. Test it on prompts that should trigger and nearby prompts that should not; do not compensate for older under-triggering by adding blanket MUST/ALWAYS language:
 
 ```yaml
 # Weak

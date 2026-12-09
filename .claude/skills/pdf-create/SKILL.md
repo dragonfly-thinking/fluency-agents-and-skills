@@ -39,7 +39,7 @@ Designed to look like a document someone produced deliberately, not a raw markdo
 
 ## How it renders (no install required)
 
-**Always render via a headless web browser. Never install LaTeX, pandoc, weasyprint, or wkhtmltopdf** — those are heavy installs that fail for non-technical users.
+Use an available document/PDF-generation tool when it can preserve the required design and evidence. Otherwise use the HTML-to-browser pipeline below. Avoid a new heavy install merely to satisfy an old recipe; ask before adding dependencies.
 
 The pipeline is:
 
@@ -71,7 +71,7 @@ Embedded images and working links render natively. **Page numbers** come from th
 
 ### Default — clean document
 
-Reads your `tools.md` for a brand spec if you have one (colours, fonts). Otherwise, uses sensible defaults — black text, serif body, simple headings. If you've never run the **Slides** skill, no `tools.md` exists yet — that's fine, defaults apply.
+Read the project's supplied DESIGN.md, brand guide or existing approved example first. Otherwise use the saved Slides brand if available, then a simple default. Do not assume a tools.md exists or was created by Slides.
 
 ### Branded — your visual style
 
@@ -92,7 +92,7 @@ If you have a saved brand (set up via the **Slides** skill or in `tools.md`), th
 
 - **Quote the browser path.** The macOS binary lives at a path with a space (`/Applications/Google Chrome.app/...`); unquoted, the command silently fails to launch.
 - **Make image paths absolute, or embed them.** Relative `src` paths (`![](images/logo.png)`) often don't resolve when Chrome loads the HTML, so images come out blank. Convert them to absolute file paths, or inline them as `data:` URIs, before rendering.
-- **Exit code 0 doesn't mean it worked.** Headless Chrome can exit cleanly while writing a blank or single-page PDF if the HTML failed to load. After rendering, check the output file exists and its size is plausible (more than a few KB); if it's suspiciously small, open the HTML in a real browser to see what broke.
+- **Exit code 0 does not prove the document works.** Open the PDF, inspect all pages for clipping, missing images and blank pages, and check important names, dates, amounts and links against the source. A plausible file size is a diagnostic only. If you cannot inspect a rendered page, report that limit.
 - **Page numbers depend on the footer choice** (see "How it renders"). With `--no-pdf-header-footer` they appear only if the CSS `@page` counter rendered — unreliable in headless Chrome. Verify before sending.
 - **No Chromium-family browser? Don't install one.** Fall back to "open in browser → Cmd/Ctrl+P → Save as PDF." Heavy installs (LaTeX, weasyprint, wkhtmltopdf) fail for non-technical users.
 

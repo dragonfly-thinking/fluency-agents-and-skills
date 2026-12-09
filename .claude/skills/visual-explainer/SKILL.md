@@ -95,7 +95,7 @@ One HTML file, built in this order: **answer, then the visual, then the detail**
 
 ### 6. Save and hand off
 
-Save to the user's workspace and tell them the exact path. They can open it (double-click, or drag it into a browser), share it (email the file, or publish it with the Here.now skill), or edit the HTML directly.
+Save to the user's workspace and give its path or download. Open the actual page at desktop and phone widths, test any controls and check source facts. A file:// address works only on that computer; sending it does not share the page. Use an approved file transfer, built-in sharing or a separately authorised publishing route. Do not publish merely to preview.
 
 ---
 

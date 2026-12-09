@@ -21,9 +21,11 @@ This skill **orchestrates two subagents in parallel** because the two jobs are i
 - **critical-friend** challenges the argument (reasoning, assumptions, missing voices)
 - **fact-checker** verifies the claims (statistics, facts, named figures)
 
-Running them in parallel halves the wall-clock time and keeps each subagent's context focused on its own job.
+Parallel execution can reduce waiting when both jobs are independent. Each reviewer also uses tokens and tools; for a small draft, request only the lens that adds value.
 
 ## How to invoke
+
+For an author-blind review, use fresh source-only reviewers, not conversation forks. Pass the draft, source files, criteria and relevant access limits; omit the author and earlier praise. Project instructions or memory can still load, so check what the reviewer received.
 
 ```
 Step 1 — Confirm scope with the user (one question if needed):
@@ -42,7 +44,7 @@ Step 2 — Spawn both subagents in parallel (single message, two Task tool calls
 Step 3 — Synthesise the two outputs (see Output section below).
 ```
 
-**Critical:** spawn them in parallel, not sequentially. The skill's whole advantage is the fan-out.
+Run independent lenses in parallel when available. If delegation is unavailable, label any same-context review as such; it is not an independent or author-blind check.
 
 ## Output
 

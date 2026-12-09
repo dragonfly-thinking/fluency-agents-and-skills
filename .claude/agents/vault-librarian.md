@@ -7,7 +7,7 @@ description: |
   Context: Parent agent is preparing a meeting brief and needs prior notes with this person.
   user: "Get me ready for the call with Anya this afternoon"
   assistant: "Let me send the Vault Librarian to find anything we have on Anya before I draft the brief."
-  <uses Task tool to invoke vault-librarian with query: "Find notes, meeting notes, or drafts that mention Anya, especially recent ones">
+  <uses delegation tool to invoke vault-librarian with query: "Find notes, meeting notes, or drafts that mention Anya, especially recent ones">
   vault-librarian: "Found 4 relevant items: 1) Clients/Larkfield/meeting-notes/2026-04-22-anya-kickoff.md (kickoff with Anya + Ben, scope and timeline), 2) Clients/Larkfield/strategy-brief.md (current working brief, last edited 2 weeks ago), 3) Daily/2026-05-02.md (note about Anya pushing back on the positioning direction), 4) Ideas/anya-positioning-question.md (your own thinking after the last call)."
   assistant: "Great — based on those four files, here's a one-pager for the call..."
   </example>
@@ -16,7 +16,7 @@ description: |
   Context: Parent agent is drafting a newsletter and needs to check if a related idea has been written before.
   user: "Help me draft a newsletter on why founders should hire a strategist before a designer"
   assistant: "Let me check with the Librarian first — you may have written about adjacent ideas before."
-  <uses Task tool to invoke vault-librarian with query: "Find past newsletter drafts, notes, or writing about hiring sequence, strategists vs designers, or order of operations for early-stage brand work">
+  <uses delegation tool to invoke vault-librarian with query: "Find past newsletter drafts, notes, or writing about hiring sequence, strategists vs designers, or order of operations for early-stage brand work">
   vault-librarian: "Found 3 related pieces: 1) Newsletter/drafts/2025-11-strategy-before-tactics.md (unpublished, makes a similar argument), 2) Ideas/hiring-order-thoughts.md (raw thinking from January), 3) Clients/Notes/recurring-pattern.md (a paragraph noting this comes up in every kickoff)."
   assistant: "Good — there's an unpublished draft that already makes part of this argument. Let me show it to you first before we start from scratch."
   </example>
@@ -25,7 +25,7 @@ description: |
   Context: Parent agent is being asked a question whose answer is probably in the user's own notes already.
   user: "What was the framework I came up with for naming decisions? I can't remember what I called it"
   assistant: "I'll send the Librarian to find it."
-  <uses Task tool to invoke vault-librarian with query: "Find any notes or drafts about a personal framework, model, or method for naming decisions">
+  <uses delegation tool to invoke vault-librarian with query: "Find any notes or drafts about a personal framework, model, or method for naming decisions">
   vault-librarian: "Found 2 candidates: 1) Frameworks/naming-triangle.md (your 'Naming Triangle' — three-axis model: clarity, distinctiveness, durability), 2) Daily/2025-09-14.md (the day you sketched it, with the original messy version)."
   assistant: "You called it the Naming Triangle. Here's the polished version and the original sketch."
   </example>

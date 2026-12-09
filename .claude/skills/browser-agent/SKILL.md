@@ -11,13 +11,12 @@ version: 1.1.0
 
 # Browser Agent
 
-Drive a visible browser on the user's machine using the `agent-browser` CLI.
-Everything happens through shell commands — no MCP, no runtime-specific setup.
+First inspect the browser tools available in this session. Use a supported native browser when it can complete the authorised task; Claude Desktop and ChatGPT Desktop can provide one. Codex CLI/IDE may need the `agent-browser` CLI fallback below. Do not install a second browser tool just because this skill predates the native one. Follow the active browser tool's snapshot, sign-in and handover rules.
 
-## Before anything: three checks
+## If the CLI fallback is needed: three checks
 
 1. **Installed?** `agent-browser --version`. If missing, follow
-   [`guides/browser-agent.md`](../../../guides/browser-agent.md) from the kit (Node →
+   [the companion browser guide](https://github.com/dragonfly-thinking/fluency-agents-and-skills/blob/main/guides/browser-agent.md) from the kit (Node →
    `npm i -g agent-browser` → browser engine), or ask the user for permission to
    install. Install needs a working Node toolchain — if `npm` itself is missing, the
    user needs Node first (point them at the kit's setup guide) before this skill can
@@ -29,7 +28,7 @@ Everything happens through shell commands — no MCP, no runtime-specific setup.
 3. **Visible by default.** Use `--headed` so the user can watch. Go headless only if
    they ask.
 
-## The core loop
+## The CLI core loop
 
 ```bash
 agent-browser open --headed <url>
@@ -62,9 +61,7 @@ When asked to *"fill this form based on this file"*:
      uncheck defaults the file contradicts.
 3. **Leave unknowns empty rather than inventing** — then tell the user what you
    skipped and why.
-4. Before submitting anything **real** (not a demo/test page), show the user a
-   field-by-field summary and get a yes. Demo pages (e.g. the course's
-   `fluency-demo-form`) can be submitted freely.
+4. Stop before any submission unless the user has authorised it. The course practice asks for a filled form for human review, even on a demo page. For real submissions, show the field summary and follow the user's approval boundary.
 5. After submitting, snapshot the result state and **report the evidence** — success
    message, confirmation code — not just "done".
 

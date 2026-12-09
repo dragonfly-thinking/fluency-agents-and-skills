@@ -87,7 +87,7 @@ Use the right type for each piece of content:
 
 ## Saving a brand
 
-After `/slides new`, persist the chosen style so the user can reuse it. Save to `config.json` in this skill directory, keyed by brand name:
+After `/slides new`, persist the chosen style in a user-approved data directory, such as `~/.fluency/data/slides/config.json`, keyed by brand name. Read an existing skill-local config when migrating and retain it until the saved brand has been checked in a new run:
 
 ```json
 {
@@ -128,7 +128,7 @@ On `/slides`, read this file, list `brands` by key, and generate in the selected
 ## Gotchas
 
 - **Fonts are the one external dependency.** Everything else must be inline and self-contained. If the deck may be shown offline, embed the fonts as `@font-face` data URIs or fall back to a system font stack — a deck that loads its fonts from a CDN will render in Times New Roman on a plane.
-- **Persist the brand, don't just claim to.** The two-mode value depends on `config.json` actually being written on `/slides new` and read on `/slides`. If you skip the write, "reuse my brand" silently does nothing.
+- **Persist the brand, then test reuse.** Save the chosen brand outside the installed package and read it on the next run. Check the resulting deck applies it; a saved config alone is not the outcome.
 - **Commit to the brand's system.** Pulling in off-brand colours or a second heading font on a saved-brand deck defeats the point. Read the brand's `colors`/`typography` and stay inside them.
 - **Right tool check.** A single scrollable page is Visual Explainer's job, and a print-ready document is PDF Create's — only build a paged deck here.
 - **Don't over-animate.** Animation should support the content, not distract from it. One considered transition style beats a different effect on every slide.

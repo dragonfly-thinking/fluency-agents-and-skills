@@ -47,9 +47,7 @@ That checklist is the contract the reviewers verify against.
 
 ### Step 2 — Send in the adversarial reviewers
 
-Spin up **one to three fresh sub-agents** depending on the size of the work. If the
-runtime can't spawn sub-agents, run each lens as a separate clean-context pass
-instead — the point is *fresh eyes*, not parallelism. Each reviewer
+Spin up **one to three fresh sub-agents** depending on the size of the work. Use source-only contexts, not forks that inherit the drafting conversation. If the runtime cannot provide a separate context, say that independence was not tested; a same-context pass may still find defects. Each reviewer
 gets: the requirements checklist, the finished work (or paths to it), and an
 explicitly adversarial brief:
 

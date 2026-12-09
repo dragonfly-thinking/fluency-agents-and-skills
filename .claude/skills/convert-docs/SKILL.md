@@ -5,10 +5,9 @@ description: >-
   PDF — into clean Markdown so they're searchable, quotable and cheap to work
   with. Use when the user asks to "convert this to markdown", "turn these PDFs
   into text", "make this readable for you", "extract the text from", or drops a
-  folder of documents and wants to work with the contents. **Also use it before
-  reading a batch of Word, PowerPoint, Excel or PDF files for any other purpose**
-  — summarising, searching, comparing, mining them — converting first is faster
-  and cheaper than reading each one directly. Handles single files and large
+  folder of documents and wants to work with the contents. For repeated text search across a batch, consider a checked Markdown
+  copy; for a small or layout-critical document, use the available native
+  document tools and inspect the original. Choose by the task and verify extraction. Handles single files and large
   batches. Also covers going the other way (Markdown out to PDF, Word, slides)
   by pointing at the right skill.
 version: 2.0.0
@@ -18,7 +17,7 @@ version: 2.0.0
 
 Agents work best on plain text. A content-heavy PDF or Word file becomes far more useful — searchable, quotable, editable, cheap in tokens — once it's Markdown. Renaming a file to `.md` does **not** convert it.
 
-**One tool does this: [anydoc](https://github.com/firecrawl/anydoc).** It's free, open source, and runs entirely on the user's own machine — no account, no API key, nothing uploaded. It handles Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV and text-based PDFs, in milliseconds.
+**One reusable route is [anydoc](https://github.com/firecrawl/anydoc).** Its ordinary text extraction runs locally. Current versions also offer opt-in hosted OCR, which sends the whole document to an external service; check the current documentation and the user's permission before enabling it. Prefer existing native document tools when they already provide a suitable result.
 
 There are two ways to run it and one backstop for what it can't do. Pick the route and get on with the conversion — **don't turn this into a setup project**.
 
@@ -51,7 +50,7 @@ node --version             # Node 20+? use npx — nothing to install
 |---|---|
 | Node 20+ present (or `anydoc` already installed) | **Route 1 — anydoc on the command line** |
 | No Node, and they'd rather not install it | **Route 2 — anydoc in a browser tab** |
-| Scanned or photographed pages | **Route 3 — read it yourself** (anydoc can't OCR) |
+| Scanned or photographed pages | **Route 3 — inspect the page images**, or an approved OCR route; current anydoc can opt into hosted OCR |
 | Huge scanned batch, *and* they already have OpenRouter | the paid OCR footnote |
 
 > **Prefer the original file over an exported PDF.** If both `deck.pptx` and `deck.pdf` are present, convert the `.pptx`. A PDF has thrown away the document's structure, so anything laid out in columns — slides especially — can come back with the columns read *across* instead of down, producing scrambled sentences. The native file keeps the structure and converts cleanly. Same for `.docx` over a PDF print of it. If the user hands you only the PDF, check the output for interleaved text before trusting it.
@@ -113,9 +112,7 @@ The same converter runs at **https://firecrawl.github.io/anydoc/** with **nothin
 it runs inside the browser page, so files never leave their computer. Drag a document in, get
 Markdown out, save it into the workspace.
 
-Use this when Node is missing and they'd rather not install it, or when a work laptop blocks
-`npx`. **You can't drive this one** — it's the user's hands — so give them the link, tell them
-where to save the result, and pick the work back up when they have.
+Use this when Node is missing and the browser route is suitable. If the available browser tools can perform the authorised local-file operation, use them. If they cannot access the file picker or file, hand that step to the user and continue after it. Do not promise that every browser surface can reach local files.
 
 For one or two files this is often the fastest path for a non-technical user. For a folder of
 fifty it isn't; steer them to Route 1 or do Route 3 yourself.
@@ -123,8 +120,7 @@ fifty it isn't; steer them to Route 1 or do Route 3 yourself.
 ## Route 3 — read it yourself
 
 You can read a document and write the Markdown out yourself. Slower and it costs tokens on a long
-file, but it needs nothing installed and it is the **only free route that handles scans and
-photographs** — because you see the page as an image, where anydoc sees no text at all.
+file, but needs no new install when this session already exposes page images. Check those images were actually available; text-only extraction is not OCR.
 
 This is the universal backstop. Use it whenever the routes above aren't available, and always for
 scanned documents.
@@ -135,7 +131,7 @@ multi-column layouts that don't linearise).
 
 ## Footnote: paid OCR — only if they already have OpenRouter
 
-A scanned document is a *picture* of text, and anydoc returns nothing useful from it. Route 3
+A scanned document is a *picture* of text. Without OCR, anydoc may return a NeedsOcr error or no useful text; its current hosted OCR is an opt-in external route. Route 3
 handles scans for free and should be your default. Only for a batch too large to read yourself,
 *and* where the user already has the kit's OpenRouter key set up (`~/.fluency/openrouter.key` —
 see `mcp/openrouter.md` in the kit repo, normally `~/fluency-agents-and-skills/`), use its
@@ -151,7 +147,7 @@ No OpenRouter key set up? Say what's blocking you and offer to set it up (`mcp/o
 
 ## Verify before claiming success
 
-anydoc is young software (0.2.x). **Open the output and look at it** — real Markdown with actual
+Converter versions and behaviour change. **Open the output and look at it** — real Markdown with actual
 content, not empty, not a wall of mojibake, tables not collapsed to nothing. Tables and
 multi-column layouts are where it slips. If it looks wrong, say so and fall back to Route 3
 rather than handing over a broken file.
@@ -177,7 +173,7 @@ asking.
 
 - **→ PDF:** the **`pdf-create`** skill.
 - **→ slides:** the **`slides`** skill.
-- **→ Word:** just do it — `pandoc` handles it; installing it once is fine.
+- **→ Word:** use an available document-generation tool first. Use an installed converter if needed; ask before a new install, then open the resulting Word file and check the source facts.
 - **→ a shareable link:** the **`here-now`** skill.
 
 ## Don't

@@ -39,20 +39,20 @@ Delegate the research legs to subagents, then compose the three sections yoursel
 - **Vault Librarian** (subagent) — finds the user's tracked topics, ongoing projects, and anything flagged yesterday
 - **Web Searcher** (subagent) — fetches today's relevant news on those topics for the "one thing worth knowing" item
 
-For the inbox section, read the user's email through a connected email MCP (Gmail, Outlook) if one is available, and surface only messages that need a response. If no email MCP is connected, say so and produce the brief without the inbox section rather than inventing items.
+Read the calendar through an available connected calendar tool for the user's local day; include the time zone and report if calendar access is unavailable. For the inbox, use an available connected email tool and surface only messages needing a response. Do not assume these integrations use MCP or invent either section when access is missing.
 
 ---
 
 ## First-run setup
 
-The brief needs a little context to be useful. On the first run, if `config.json` does **not** exist in this skill directory, ask the user four things and save them (use the `AskUserQuestion` tool to present the choices cleanly):
+The brief needs a little context to be useful. Read existing user/workspace preferences first. If configuration is missing, ask only for what is needed, using the runtime's question tool when available or ordinary chat otherwise. Keep configuration in user-owned persistent data, not the installed skill package:
 
 1. **Time zone** — so "today" resolves correctly
 2. **Tracked topics** — for the "one thing worth knowing" item
 3. **Calendar source** — Google Calendar, Outlook, or paste-in
 4. **Email source** — Gmail, Outlook, or skip
 
-Save to `config.json` in this skill directory:
+Save as `daily-brief/config.json` under a user-approved data directory (for example `~/.fluency/data/`). For a Claude plugin, `${CLAUDE_PLUGIN_DATA}` is available only in plugin context. Read an existing skill-local config for migration, retain the original, and report the new path:
 
 ```json
 {
