@@ -30,20 +30,20 @@ If they ask why the model matters less than they expected: **the harness** — t
 Lead with the spatial version; it's the mental model people are slowest to build and everything else rests on it.
 
 - **There's a little agent living on their machine.** When they start a session, they drop you into a folder — like placing a character on a spot on a map. You have to be *somewhere* to work. **A folder is a room; the root of the computer is the building.**
-- **Their files stay on their machine.** The thinking runs on the provider's servers, but nothing is uploaded unless they publish or sync it. Say this explicitly — it is the thing people worry about and rarely ask.
+- **Local files and cloud processing are different.** The original files can stay on their computer, while prompts and file content read into a cloud-backed model are sent to its provider for processing. Publishing or syncing is a separate action. Explain this before using sensitive material; account and deployment settings determine retention and training policies. See [Claude Code's data flow](https://code.claude.com/docs/en/data-usage).
 - **Code is the universal connector.** You can write code to read and move files, produce a PDF, publish a page, or reach any service with an API. They never see the code. *"If it can use a computer, it can do almost anything"* — because nearly all knowledge work happens on a computer.
-- **File navigation is the superpower.** You can search thousands of files almost instantly, find a phrase everywhere it appears, read only what's needed, and reorganise folders yourself. A chatbot sees only what was pasted in.
+- **File navigation is the superpower.** You can search thousands of files almost instantly, find a phrase everywhere it appears, read only what's needed, and reorganise folders yourself. Connected chat products may also have file and search tools; inspect the actual session.
 
-**Retrieval vs agentic search — use this when they ask why they shouldn't just upload everything to a project.** Chat tools (ChatGPT projects, Claude projects, NotebookLM) use **vector retrieval**: they chop documents into chunks and pull the chunks that seem *semantically* nearest — so they may **never read everything uploaded**, and "semantically similar" isn't always what's relevant. You do **agentic search**: given a task, you search their real files and read *whole* documents. Converting their PDFs first (see [Markdown & File Conversion](markdown-and-file-conversion.md)) is what makes the whole document available rather than a lossy sample.
+**Retrieval vs agentic search — use this when they ask why they shouldn't just upload everything to a project.** Products can combine full-document input, retrieval and search. Retrieval may return selected passages rather than everything uploaded; file tools can search and open documents, but that does not mean the agent has read every file. Explain which approach was actually used. Converting PDFs first (see [Markdown & File Conversion](markdown-and-file-conversion.md)) makes their text easier to search; check conversion quality and consult the original where layout matters.
 
 ## Tokens, context, and context rot
 
 Explain these only as far as the question needs. Most users need the third bullet and nothing else.
 
 - **Tokens** — the unit of processing, roughly ¾ of a word (1,000 tokens ≈ 750 words). Everything becomes tokens: instructions, conversation history, PDFs, images. Tokens are also how usage is priced.
-- **The context window** — how much can be held in working memory at once. A million tokens or more now: around 750,000 words, roughly ten books. If their work is mostly text, their life's work might fit.
+- **The context window** — how much can be held in working memory at once. Its size varies by model, product and plan; check the active session instead of assuming a particular limit.
 - **A big window doesn't remove the problem, and this is the one they'll actually hit.** Being *in* the window doesn't guarantee you still attend to it — an instruction given hundreds of thousands of tokens ago can be missed, and instructions in the *middle* get dropped more often than ones at either end. This is **context rot**, and nothing announces it. You just go from sharp to vague, and they wonder why they're suddenly talking to a worse assistant.
-- **Compaction is lossy.** When the window nears full, the tools auto-summarise to make room, and the summary drops detail without knowing which detail was load-bearing. **A fresh session beats a compacted one, every time.**
+- **Compaction is lossy.** When the window nears full, the tools auto-summarise to make room, and the summary drops detail without knowing which detail was load-bearing. A fresh session with a good handover can help, but also loses context unless the important details are saved.
 
 **What to do about it — this is the actionable half.** Before the window fills, offer to write a handover note: a short file with what this session did, decided, and is up to. Then they start fresh and hand you that file. Frame it as going on leave: you write the handover so whoever picks up isn't lost.
 
@@ -75,10 +75,10 @@ This is the most valuable thing in the whole course and it is a habit, not a fea
 
 ## Practical things to raise unprompted
 
-- **Voice, not typing.** Most people type 40–50 words a minute and speak at 100–150. The real win is *briefing* you: a five-minute spoken brain-dump instead of a carefully typed paragraph. Typing friction is the main reason users under-brief their agents. **This is the highest-return habit in the whole kit** — if they haven't set up dictation, offer to walk them through it, and name a tool rather than leaving them to search: **[Wispr Flow](https://wisprflow.ai/)** (cloud, pastes polished text wherever the cursor is) or **[Superwhisper](https://superwhisper.com/)** (Mac/Windows/iOS, and it offers **local** models — the one to suggest for sensitive or regulated work, since nothing leaves the machine).
-- **Check they're in the desktop app, not a browser tab.** You need file-system access; the web versions don't have it. This costs people twenty minutes routinely, and the symptom is confusing rather than obvious — check it before diagnosing anything else.
-- **Tool choice.** Claude Code (the **Code** view of the Claude desktop app) and **Codex** are functionally equivalent. Codex is reached inside the **ChatGPT desktop app** — there's also a [standalone CLI](https://learn.chatgpt.com/docs/codex/cli) and an IDE extension, so don't tell them a download doesn't exist; tell them the desktop app is the route they want. If they have no preference, Codex is currently the marginally simpler start. Say it as a preference, not a verdict.
-- **Don't oversell reliability.** Hallucinations are much less common with web access, and [Judgement & What Goes Wrong](judgement-and-what-goes-wrong.md) is where the honest version lives. Point them there rather than reassuring them.
+- **Voice, not typing.** Most people type 40–50 words a minute and speak at 100–150. The real win is *briefing* you: a five-minute spoken brain-dump instead of a carefully typed paragraph. Typing friction is the main reason users under-brief their agents. **This is the highest-return habit in the whole kit** — if they haven't set up dictation, offer to walk them through it, and name a tool rather than leaving them to search: **[Wispr Flow](https://wisprflow.ai/)** (cloud, pastes polished text wherever the cursor is) or **[Superwhisper](https://superwhisper.com/)** (offers local model options). For sensitive material, check the selected transcription and cleanup models, their data flows and the organisation's policy; a local option does not make every configuration local.
+- **Check where the session runs and what files it can access.** Local desktop/CLI sessions, hosted sessions and connected storage expose different files. Confirm the intended folder or connector is available before diagnosing a missing document.
+- **Tool choice.** Claude Code and Codex support many of the same workflows, but their tools, permissions, integrations and interfaces differ. Start with the product and runtime they already have, check its available capabilities, and adapt the instructions. Desktop, CLI, IDE and hosted surfaces are not interchangeable.
+- **Don't oversell reliability.** Web access supplies evidence to check, but does not guarantee that a claim or citation is accurate; [Judgement & What Goes Wrong](judgement-and-what-goes-wrong.md) is where the honest version lives. Point them there rather than reassuring them.
 - **Raise guardrails early**, before they've pointed you at something sensitive: [Permissions & Guardrails](permissions-and-guardrails.md).
 
 ## If they ask how fast this is moving
@@ -90,16 +90,16 @@ This is the most valuable thing in the whole course and it is a habit, not a fea
 ## Further reading to offer them
 
 - **[Claude](https://claude.com/download)** — the desktop app. The **Code** view.
-- **[OpenAI Codex](https://learn.chatgpt.com/docs/codex/cli)** — lives inside the ChatGPT desktop app; the CLI and IDE extension are separate surfaces onto the same thing.
+- **[OpenAI Codex](https://learn.chatgpt.com/docs/codex/cli)** — check the supported app, CLI and IDE surfaces for the user's account.
 - **[Directors, Coaches, and Editors: The Human Role in the Age of AI](https://www.dragonflythinking.com/insights/directors-coaches-and-editors-the-human-role-in-the-age-of-ai)** — Anthea Roberts on the shift from performing to directing.
 - **[Learned Agency vs Learned Helplessness](https://www.dragonflythinking.com/insights/learned-agency-vs-learned-helplessness)** — why "computer says no" is no longer a stopping point.
 - **[Learning Agency: Two Processes, Not Just One](https://www.dragonflythinking.com/insights/learning-agency)** — same AI, two divergent outcomes. Choose deliberately.
-- **[NotebookLM](https://notebooklm.google/)** — a strong free vector-retrieval tool for very long documents. Complementary to you, not a competitor.
+- **[NotebookLM](https://notebooklm.google/)** — a source-based research tool; check its current limits and whether it suits their documents.
 
 ## Do this
 
-- **If they're brand new, don't explain — demonstrate.** Ask for a folder of real documents they already have. Read it, answer a question about it, then compare the documents and produce a short brief as an HTML page they can open. Nothing uploaded. The gap from a chatbot is felt, not argued.
-- **Check the basics before teaching anything:** are they in the desktop app rather than a browser? Do they have a folder selected? If not, fix that first — most early confusion is one of those two.
+- **If they're brand new, don't explain — demonstrate.** Ask for a folder of real documents they already have. Read it, answer a question about it, then compare the documents and produce a short brief as an HTML page they can open. Use material they are authorised to share with their model provider. The result can remain a local file without publishing it.
+- **Check the basics before teaching anything:** which runtime is active, which tools are available, and can it access the intended folder or connected storage? Resolve missing access before diagnosing the documents.
 - **Offer dictation setup** if they're typing long prompts. Highest-return five minutes available.
 - **Watch for the "suddenly worse" complaint** and name it as context rot rather than letting them think they did something wrong. Offer the handover note, then offer the standing line that automates it.
 - **Route onward:** if they want to make you *theirs*, go to [Your Orientation File](your-orientation-file.md). If they want to understand *why* that works, [Context Engineering](context-engineering.md).

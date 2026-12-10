@@ -16,13 +16,13 @@ version: 1.1.0
 
 A premortem is the cheapest insurance policy in decision-making. Five to ten minutes of structured "what could go wrong" before committing saves weeks of "why did this go wrong" afterwards.
 
-Run the premortem *with* the user — this is a guided conversation, not a report generated at them. Based on Gary Klein's research and popularised by Shreyas Doshi (Stripe).
+Use the supplied plan and constraints first. Run a guided conversation when the user wants one; for a requested written premortem, produce a grounded first pass and identify the decisions that need their input. The framework draws on Gary Klein's premortem method and Shreyas Doshi's risk labels.
 
 ---
 
 ## The four risk categories
 
-Sort every risk into one of these. The categories are the whole point — they force a conscious decision instead of a vague worry.
+Use these labels to support a conscious decision. They need not be mutually exclusive: an Elephant can also be a Tiger, and acceptance is a decision about a risk rather than its severity. Keep uncertain classifications provisional.
 
 | Category | What it is | Why it matters |
 |----------|-----------|----------------|
@@ -39,15 +39,15 @@ The point isn't paranoia. It's making the implicit explicit, so the user decides
 
 ### Step 1 — Set the context
 
-Ask the user what they're committing to (a plan doc, a decision, a hire, a launch), then establish:
+Read the supplied plan and establish the following from available context; ask only for consequential missing information:
 
 - What's the goal?
 - What's the timeline?
 - What's already locked in vs. still negotiable?
 
-### Step 2 — Ask the "3 months later" question
+### Step 2 — Imagine failure at the relevant horizon
 
-Have the user imagine the project has already failed, and ask *why*. Prompt across five risk areas so blind spots surface:
+Use a horizon that fits the plan rather than always three months. Imagine the project has failed, and ask why. For a written analysis, state plausible failure scenarios as hypotheses. Prompt across five risk areas:
 
 - **Technical / capability** — what skills, tools, or resources might fall short?
 - **People** — who needs to do what; what if they can't or won't?
@@ -57,7 +57,7 @@ Have the user imagine the project has already failed, and ask *why*. Prompt acro
 
 ### Step 3 — Triage
 
-Sort each risk into Tiger, Paper Tiger, Elephant, or Accepted. Challenge the easy "accepted" calls — push on whether the user is genuinely fine with the risk or just ducking it.
+Classify risks with evidence and uncertainty. Do not label a concern a Paper Tiger without grounds for dismissing it, infer unspoken beliefs as facts, or call a risk Accepted without the user's explicit choice. Ask what would change the assessment.
 
 ### Step 4 — Mitigations
 
@@ -68,7 +68,7 @@ For each Tiger and Elephant, work out:
 - Who owns it?
 - When does it need to be in place by?
 
-Fold the mitigations into the actual plan — not a separate doc that gets forgotten.
+Return mitigations beside the corresponding risks, marking unknown owners and dates as unassigned. Update the actual plan when file edits are authorised; otherwise propose the changes in the response.
 
 ---
 
@@ -113,7 +113,7 @@ A product launch works the same way through technical, marketing, and support re
 ## Gotchas
 
 - **No pattern-matched risks.** A generic "the timeline might slip" is noise. Every risk must point at *where* in the plan it lives, *what* mitigation is missing, and *what* would actually fail. If you can't ground it in the specific plan, drop it.
-- **Elephants are usually the real risk.** If everyone agrees on the Tigers, the Tigers probably aren't what kills the project. Spend the extra minute hunting for what people aren't saying — that's where the value is.
+- **Treat possible elephants as questions.** Do not invent concealed motives or team disagreement. Distinguish evidence of a sensitive issue from a possibility worth checking.
 - **Don't let "Accepted" become a dumping ground.** It's easy to mark a scary risk "accepted" to avoid dealing with it. Pressure-test each one: is this a conscious choice with a reason, or an evasion?
 - **Five good risks beat twenty shallow ones.** Resist the urge to pad the list.
 

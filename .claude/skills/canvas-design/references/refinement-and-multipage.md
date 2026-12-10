@@ -6,7 +6,7 @@ Read this after the first canvas render — the refinement pass — and whenever
 
 The first render is a draft. Treat every piece as needing a second pass toward "pristine — as if about to be displayed in a museum" before you hand it over.
 
-To refine, **do not add more graphics.** The instinct to call a new function or draw a new shape is almost always wrong at this stage. Instead, refine what's already there and make it extremely crisp — tighter composition, more cohesive color, better optical alignment, cleaner spacing — while respecting the design philosophy and the principles of minimalism entirely.
+Refine the specific defects found in the render: composition, colour, optical alignment, spacing or legibility. Avoid adding decoration as a substitute for fixing them. Add missing information or visual elements when the brief requires them; refinement is not a ban on necessary additions.
 
 When you feel the urge to add something, stop and ask instead: *"How can I make what's already here more of a piece of art?"* Go back to the code and polish. A more cohesive composition beats a busier one every time.
 

@@ -16,12 +16,14 @@ other. You don't need to be a developer: Dragonfly's own team (mostly
 non-developers) runs on it daily. For a knowledge worker with an agent workspace,
 it does three things:
 
-1. **Backup.** Your workspace lives on GitHub as well as your computer. Laptop
-   dies, gets stolen, coffee incident — you restore everything.
+1. **Backup.** The files you commit and push live on GitHub as well as your computer.
+   You can restore those files if the machine is lost; untracked, ignored and
+   unpushed work still needs another backup.
 2. **Collaboration.** Share a workspace with your team. Someone makes a change and
    "pushes" it; everyone else "pulls" it down. No emailing versions around.
-3. **Version history.** Every saved change is kept forever. You (or your agent) can
-   see exactly what changed when, and roll back a mistake — the ultimate undo.
+3. **Version history.** Each commit records a snapshot. You (or your agent) can
+   compare those snapshots and restore earlier versions; merely saving a file
+   does not create a commit.
 
 It also unlocks two agent features: **cloud routines** (Claude's scheduled tasks
 that run without your laptop being awake work by pulling your files from GitHub,
@@ -107,11 +109,11 @@ On the other machine: install the same tools (steps 2–3), then *"clone my
 when you sit down, push when you finish** — on both machines. Your agent will
 happily manage this rhythm if you ask it to.
 
-> **iCloud / OneDrive instead?** They *can* sync a workspace between your own
-> machines, but they sync every half-saved change instantly (no snapshots, no
-> history, no "roll back to Tuesday"), and syncing the hidden `.claude` / `.codex`
-> config folders is patchy. Fine for casual use on your own devices; GitHub is the
-> proper tool the moment history or teammates matter.
+> **iCloud / OneDrive instead?** They can sync files, and restoration features
+> vary by service — [OneDrive has version history](https://support.microsoft.com/en-us/onedrive/restore-a-previous-version-of-a-file-stored-in-onedrive).
+> Git adds deliberate commits, file-by-file diffs and branches for coordinating
+> work. Choose based on those needs; neither syncing nor Git replaces a checked
+> backup of files that the service does not store.
 
 ## If your work computer is locked down
 

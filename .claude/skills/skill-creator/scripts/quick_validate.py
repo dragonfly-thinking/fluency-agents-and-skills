@@ -46,10 +46,21 @@ def validate_skill(skill_path):
             return False, f"Name '{name}' cannot start/end with hyphen or contain consecutive hyphens"
 
     # Extract and validate description
-    desc_match = re.search(r'description:\s*(.+)', frontmatter)
+    desc_match = re.search(r'^description:[ \t]*(.*)$', frontmatter, re.MULTILINE)
     if desc_match:
         description = desc_match.group(1).strip()
-        # Check for angle brackets
+        # YAML block scalars are syntax, not literal description text.
+        if description in ('>', '>-', '>+', '|', '|-', '|+'):
+            lines = []
+            for line in frontmatter[desc_match.end():].splitlines():
+                if line and not line[0].isspace():
+                    break
+                if line.strip():
+                    lines.append(line.strip())
+            description = ' '.join(lines)
+        if not description or description in ('""', "''"):
+            return False, 'Description cannot be empty'
+        # Check the text rather than rejecting the YAML folding marker.
         if '<' in description or '>' in description:
             return False, "Description cannot contain angle brackets (< or >)"
 

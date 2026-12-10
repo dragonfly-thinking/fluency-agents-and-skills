@@ -4,13 +4,13 @@ description: >-
   Morning rundown — today's calendar, top emails, and one research item the user
   cares about. Use when the user says "what's on for today?", "give me my morning
   brief", "brief me before I start", or wants to start the day oriented instead of
-  reactive. Runs once at the start of the day and stops — it briefs, it doesn't act.
+  reactive. Runs when requested and stops — it briefs, it doesn't act or schedule itself.
 version: 1.1.0
 ---
 
 # Daily Brief
 
-The user's morning rundown. Run it once at the start of the day so they know what matters before the inbox pulls them in.
+The user's morning rundown. Produce it when requested; refresh it later if asked. This skill does not create a recurring schedule.
 
 **When to use this skill:**
 - "What's on for today?"
@@ -36,7 +36,7 @@ Keep it to one screen. Less is the point. Never auto-send, auto-archive, or take
 
 Use [find-notes](../find-notes/SKILL.md) to locate relevant local context and [web-research](../web-research/SKILL.md) for the one research item. Use configured topics directly when already available. Search in the main conversation by default; broad file exploration or substantial independent research may be delegated under those skills' criteria. Compose the brief yourself from verified results.
 
-Read the calendar through an available connected calendar tool for the user's local day; include the time zone and report if calendar access is unavailable. For the inbox, use an available connected email tool and surface only messages needing a response. Do not assume these integrations use MCP or invent either section when access is missing.
+Read the calendar through an available connected calendar tool for the user's local day; include the time zone and report if calendar access is unavailable. For the inbox, use an available connected email tool and surface messages needing the user's response, decision or timely attention. State the search window and material coverage limits; include source links or message identifiers for action items. Do not assume these integrations use MCP or invent either section when access is missing.
 
 ---
 
@@ -69,7 +69,7 @@ On every subsequent run, read `config.json` first and skip the questions — the
 ### "Daily brief"
 
 ```
-Today — Tuesday 21 May
+Today — Tuesday 21 May (Europe/Madrid; illustrative example)
 
 Calendar:
   09:00  Team standup (15 min)
@@ -94,9 +94,9 @@ Run without the research item — just calendar + inbox.
 
 ## Gotchas
 
-- **Don't invent inbox items.** If no email MCP is connected, the inbox section has no data — omit it and say why. A fabricated "3 emails need you" is worse than no inbox section.
-- **One research item, not a digest.** The "worth knowing" section is a single item tied to a tracked topic. If nothing relevant surfaced today, say "nothing notable on your topics" rather than padding with generic headlines.
-- **Respect the time zone.** "Today" is meaningless without `config.json`'s `timezone` — a brief built in the wrong zone shows yesterday's or tomorrow's calendar. Read the config before resolving dates.
+- **Don't invent inbox items.** If no authorised email source is available, omit the section and say why. A source can be a connected tool or user-supplied material; it need not be an MCP server. A fabricated "3 emails need you" is worse than no inbox section.
+- **One research item, not a digest.** Link the source and give its date. If nothing relevant is found, say so within the search coverage; if research was blocked, report that instead of claiming there was no news.
+- **Respect the time zone.** Resolve the user's local day from their explicit request, current preferences or saved config; include the zone. Ask only if it remains unknown. A missing config does not block a brief when the needed context is already available.
 - **Brief, don't act.** No replying, archiving, accepting invites, or sending. This skill surfaces; the user decides.
 
 ---

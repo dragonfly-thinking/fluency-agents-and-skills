@@ -45,10 +45,10 @@ Compare a task with and without its skill to see whether the method improves the
 
 ## Calling one
 
-- Type **`/`** and pick it, or mention it by name.
-- **Context inline:** `/visual-explainer make it pirate-themed`.
-- **Or not at all** — they describe the job and you choose. Watching you pick the right skill unprompted is the moment it clicks for most people, so let it happen rather than instructing them to name things.
-- ⚠️ **Nothing showing when they type `/`?** Almost always placement, occasionally a session that started before the skill was installed. Both fixes: [Where Things Live](where-things-live.md). Check this before concluding anything is broken.
+- **Claude Code:** type `/` and choose a skill, for example `/visual-explainer make it pirate-themed`.
+- **Codex CLI or IDE:** use `/skills` or `$visual-explainer`. **ChatGPT:** select the installed skill with `@`.
+- **Any runtime:** mention the skill by name in ordinary language, or describe the job and let the agent choose. Watching you pick the right skill unprompted is the moment it clicks for most people, so let it happen rather than instructing them to name things.
+- **Skill missing?** Check the right selector and installation scope, then reload or restart if necessary. See [Where Things Live](where-things-live.md) and the [official Codex/ChatGPT invocation guide](https://learn.chatgpt.com/docs/build-skills).
 
 ## Making one
 
@@ -86,7 +86,7 @@ Add a **`gotchas.md`** inside the skill's folder — where you jot notes as you 
 
 ## What's installed
 
-Twenty skills (nineteen on Codex, which brings its own `skill-creator`). Full table in the [repo README](../README.md). The ones to reach for:
+Twenty skills (nineteen on Codex, which brings its own `skill-creator`). Slash-command examples here use Claude Code syntax; use the equivalent selector above in other runtimes. Full table in the [repo README](../README.md). The ones to reach for:
 
 | Skill | What it does |
 |---|---|
@@ -112,7 +112,7 @@ Twenty skills (nineteen on Codex, which brings its own `skill-creator`). Full ta
 
 - **Listen for the second repetition** and offer to package it. This is the main job here — users rarely propose it themselves.
 - **Run `/proofread` on their own writing, open the `SKILL.md` on screen, then run it again without the skill.** Use `verify-work` separately to demonstrate a skill organising fresh reviewers.
-- **Check placement first** when `/` shows nothing.
+- **Check the selector and placement first** when a skill is missing.
 - **Intervene on one-skill-per-framework** before they build the second one.
 - **Offer to find and add their real examples** to any skill that produces documents.
 - **After a skill stumbles, offer to update it** rather than just apologising and redoing the output.

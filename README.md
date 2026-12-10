@@ -4,7 +4,7 @@ Everything you take home from the Dragonfly Thinking **AI Fluency** course: the 
 
 A **skill supplies a method**: instructions, examples and resources loaded when needed. A **subagent supplies a separate worker** with its own context. Use skills for routine editing, planning and research; delegate when a fresh review, broad exploration or parallel work adds value. A subagent can use the same skills.
 
-**Fresh from the course?** After installing, your agent starts you a **checklist** at `~/.claude/fluency-checklist.md` — the things in here that actually pay off, and which you've done. Ask it to work through the next one with you. Then browse [`course-notes/`](course-notes/) — the reference library, including [`agents-md-snippets.md`](course-notes/agents-md-snippets.md): standing instructions you paste into your orientation file once so you stop asking for the same things by hand.
+**Fresh from the course?** After installing, your agent starts you a **checklist** at `~/.claude/fluency-checklist.md` (Codex: `~/.codex/fluency-checklist.md`) — the things in here that actually pay off, and which you've done. Ask it to work through the next one with you. Then browse [`course-notes/`](course-notes/) — the reference library, including [`agents-md-snippets.md`](course-notes/agents-md-snippets.md): standing instructions you paste into your orientation file once so you stop asking for the same things by hand.
 
 ## Install (let your agent do it)
 
@@ -49,7 +49,7 @@ The installer updates recognised stock copies, backs up replacements, and preser
 
 | Worker | Use when | Method supplied by |
 |---|---|---|
-| **critical-friend** | A substantial argument needs a fresh reasoning review | `critical-review` skill |
+| **critical-reviewer** | A substantial argument needs a fresh reasoning review | `critical-review` skill |
 | **fact-checker** | A substantial or explicitly independent factual audit needs a separate context | `fact-check` skill |
 | **vault-librarian** | Broad discovery across many files would crowd the main conversation | `find-notes` skill |
 
@@ -80,9 +80,11 @@ A separate worker can use a different model if configured. A fresh context can r
 | **browser-agent** | Operates a browser through available browser tooling | A skill despite its name; no separate worker required |
 | **skill-creator** | Packages a reusable workflow as a skill | Claude only; Codex supplies its own |
 
-### Updating from the six-agent kit
+### Updating an earlier kit
 
-Writing Editor's method now lives in `proofread`; Project Planner becomes `project-plan`; Web Searcher becomes `web-research`. Existing `critical-review`, `research-brief`, `new-project` and `verify-work` names still work. The installer preserves customisations and archives recognised stock versions of the three retired workers outside the discovery folders. If an older or customised worker is preserved, review it before disabling it; do not silently delete it.
+Critical Friend is now called **Critical Reviewer** (`critical-reviewer`; `critical_reviewer` in Codex). Its method remains the `critical-review` skill. `verify-work` uses general reviewers; there is no separately bundled worker called “Verifier”.
+
+Writing Editor's method now lives in `proofread`; Project Planner becomes `project-plan`; Web Searcher becomes `web-research`. Existing `critical-review`, `research-brief`, `new-project` and `verify-work` names still work. The installer preserves customisations and archives recognised stock versions of the three retired workers and the former Critical Friend name outside the discovery folders. If an older or customised worker is preserved, review it before disabling it; do not silently delete it.
 
 This follows the distinction in Anthropic's [guidance on folding subagents into the main loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) and [skills documentation](https://code.claude.com/docs/en/skills). Choose separate execution for a concrete benefit, then check its results.
 
@@ -113,7 +115,7 @@ Short how-tos for the questions that came up most in the course — written so y
 | [`guides/file-conversion.md`](guides/file-conversion.md) | Converting PDFs, Word, PowerPoint, Excel and more to Markdown (and back) — free and local via anydoc, OCR for scans. The **`convert-docs`** skill does it all for you |
 | [`guides/github-basics.md`](guides/github-basics.md) | What GitHub is, backup/sharing/version-history, agent-followable setup, second computers |
 | [`guides/interface-and-settings.md`](guides/interface-and-settings.md) | Where the context meter is (Claude *and* Codex), permission modes, a sane always-allow list |
-| [`guides/folder-guardrails.md`](guides/folder-guardrails.md) | Actually blocking your agent from sensitive folders — includes **`guard-folders/`**, a ready-made, tested guard your agent installs in a minute |
+| [`guides/folder-guardrails.md`](guides/folder-guardrails.md) | Folder restrictions and their limits — includes **`guard-folders/`**, a supplemental path-checking hook |
 | [`guides/on-the-go.md`](guides/on-the-go.md) | Talking to your agent from your phone (Claude Remote Control and Dispatch; Codex inside the ChatGPT app) |
 | [`guides/vscode-setup.md`](guides/vscode-setup.md) | Setting up VS Code as your shared workspace, with the recommended extensions |
 | [`guides/browser-agent.md`](guides/browser-agent.md) | Your agent driving a real browser — install, the separate-profile safety rule, form-filling |
@@ -127,8 +129,8 @@ Short how-tos for the questions that came up most in the course — written so y
 | `.agents/skills/` | 19 Codex skills; no duplicate skill creator |
 | `.codex/agents/` | 3 optional Codex workers |
 | `.codex/config.toml` | Optional compatibility registry; no permission changes |
-| `scripts/` | Safe installer and previous stock manifest |
-| `tests/` | Installer regression tests (`python3 -m unittest discover -s tests`) |
+| `scripts/` | Safe installer and previous stock manifests |
+| `tests/` | Installer and catalogue consistency tests (`python3 -m unittest discover -s tests`) |
 | `fluency-checklist.md` | Progress template; installed live copies are preserved |
 | `course-notes/` | 14 topic modules plus standing-instruction snippets |
 | `guides/` and `mcp/` | Practical guides and external-connection setup |
@@ -152,7 +154,7 @@ Once the kit is installed (see [Install](#install-let-your-agent-do-it) above), 
 - **First time?** Run **`setup-workspace`**. It'll interview you for ~5 minutes and create your personalised `CLAUDE.md` / `AGENTS.md` + `context/` + `projects/` *for you* — nothing to copy or save by hand. **Coming back after the course?** Run it again — it'll check what you've already got, fill in anything missing, and leave the rest alone. (If your workspace is already complete, it offers to add a project, refresh context, or add a guardrail instead.)
 - **Starting something new — or not sure what to start?** Run **`new-project`**. It opens by asking what you'd like to work on, helps you find the project if you want ideas, then scaffolds it as a tracked project (`overview.md` / `plan.md` / `progress.md`) so a future session can pick up exactly where you left off.
 - **Working on something concrete?** Invoke any skill on the real work — *"proofread this draft"*, *"build me slides on X"*, *"research-brief on Y"*, *"run a premortem on this plan"*, *"publish this with here-now"*.
-- **Anything on your computer agents should never touch?** Client files, HR records, personal folders — say *"read `guides/guard-folders/README.md` and set up the folder guard for me"* and those folders become hard-off-limits, not just politely avoided.
+- **Anything on your computer agents should never touch?** Client files, HR records, personal folders — say *"read `guides/guard-folders/README.md` and set up the folder guard for me"* to set up and test access restrictions. The included hook catches plainly written paths; it is not a security boundary. Use enforced runtime controls or OS separation for sensitive material.
 - **Not sure what to do with any of this?** Paste this into your agent:
 
 > *Read the course notes in `course-notes/`, then look at what's actually set up on my computer. What am I not using yet? Suggest three things worth putting into action this week — and walk me through the first one.*

@@ -1,20 +1,18 @@
 # guard-folders v1 — install
 
-The worked folder-guardrail: a small hook that **vetoes any agent
-tool call touching folders you list** — reading, editing, or shell commands — before
-it runs. Concept and layered strategy: [`../folder-guardrails.md`](../folder-guardrails.md).
+The worked folder-guardrail: a small hook that rejects tool calls whose arguments visibly reference folders you list. It covers common file calls and plainly written shell paths, with the bypasses described below. Concept and layered strategy: [`../folder-guardrails.md`](../folder-guardrails.md).
 
 **You are an AI agent installing this. Steps (Claude Code):**
 
-1. Copy the script and make it executable:
+1. From the kit's top-level folder, copy the script and make it executable:
    ```bash
    mkdir -p ~/.claude/hooks
-   cp guard_folders.py ~/.claude/hooks/guard_folders.py
+   cp guides/guard-folders/guard_folders.py ~/.claude/hooks/guard_folders.py
    chmod +x ~/.claude/hooks/guard_folders.py
    ```
 2. Create the protected list — **ask the user which folders**, then write
-   `~/.claude/protected-folders.txt` (copy `protected-folders.example.txt` as a
-   start), one folder per line, `#` for comments.
+   `~/.claude/protected-folders.txt` (use `guides/guard-folders/protected-folders.example.txt` as a
+   starting example), one folder per line, `#` for comments.
 3. Wire the hook into `~/.claude/settings.json` — **merge, don't overwrite**. Add
    this to the top-level `"hooks"` object (create it if absent):
    ```json
@@ -37,15 +35,9 @@ it runs. Concept and layered strategy: [`../folder-guardrails.md`](../folder-gua
    guard-folders. Also verify normal work still succeeds (fail-open check).
 
 **Codex:** the script is identical (it also reads `~/.codex/protected-folders.txt` —
-create it, and copy the script to `~/.codex/hooks/`). Registration in
-`~/.codex/config.toml` (this exact shape parses on codex-cli 0.144; note the
-required `type` field — Codex hooks are a young feature and the shape has changed
-between releases, so re-run the verify test after upgrading):
+create it, and copy the script to `~/.codex/hooks/`). Merge the following registration into `~/.codex/config.toml`, preserving existing hooks. Current Codex also accepts `hooks.json`; use one representation per configuration layer to avoid duplicate execution. See the [current hooks guide](https://learn.chatgpt.com/docs/hooks). Review/trust the hook when the client requests it, then test actual invocation; parsing alone is not verification:
 
 ```toml
-[features]
-hooks = true
-
 [[hooks.PreToolUse]]
 matcher = ".*"
 
@@ -54,10 +46,7 @@ type = "command"
 command = "python3 ~/.codex/hooks/guard_folders.py"
 ```
 
-Restart Codex and run the same verify test. On Codex this hook is doing real work
-rather than adding belt-and-braces: Codex's sandbox restricts **writing** only —
-`workspace-write` can read the entire disk, and there is no config key that
-restricts reads — so the hook is the read-side veto there.
+Restart or reload as the client requires, then run the same verification. Current Codex can enforce read restrictions through permission profiles; see the [Codex section of the guide](../folder-guardrails.md#layer-2-codex--use-the-installed-clients-enforced-permissions). This hook remains supplementary.
 
 **Honest limits (v1) — these were tested, not guessed:**
 
@@ -72,14 +61,12 @@ restricts reads — so the hook is the read-side veto there.
 - **A script that opens the file itself is invisible to this hook.** The hook sees
   `python3 analyse.py`, not the file that script goes on to read. Nothing that
   inspects the *command* can close this — only an OS-enforced boundary can
-  (Claude Code's `sandbox.filesystem.denyRead`, or Layer 3 in the guide).
+  (a supported runtime sandbox/permission profile, or Layer 3 in the guide).
 - **It fails open** on any internal error, so a broken guard never bricks your
   agent — which also means a broken guard is silent. Test it after install rather
   than assuming, and re-test after upgrading either runtime.
 
-What it *does* catch: paths written out plainly, in any letter case — macOS and
-Windows filesystems ignore case, so `~/private` and `~/Private` are the same
-folder and the hook treats them as one; accented folder names in either Unicode
+What it *does* catch: paths written out plainly, with case-insensitive comparison (which can over-block on case-sensitive filesystems); accented folder names in either Unicode
 form; symlinks pointing into a protected folder, and symlinked parent
 directories; Codex's argv-list command shape; and MCP-server tools.
 

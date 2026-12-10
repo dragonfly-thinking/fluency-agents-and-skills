@@ -1,27 +1,29 @@
 ---
 name: browser-agent
 description: >-
-  Drive a real browser with the agent-browser CLI — navigate pages, fill and
+  Use available browser tooling, with agent-browser CLI as a fallback — navigate, fill and
   submit web forms, click through flows, extract page content, and screenshot
   pages. Use when the user asks to fill out a form, take a screenshot of a web
   page, do something "in the browser", automate a web page, or pull information
-  from a site with no export/API. Works identically in Claude Code and Codex.
+  from a site with no export/API. Select the tools and setup available in the current runtime.
 version: 1.1.0
 ---
 
-# Browser Agent
+# Browser automation
+
+This is the `browser-agent` skill, a reusable browser workflow. It does not create or require a named browser sub-agent.
 
 First inspect the browser tools available in this session. Use a supported native browser when it can complete the authorised task; Claude Desktop and ChatGPT Desktop can provide one. Codex CLI/IDE may need the `agent-browser` CLI fallback below. Do not install a second browser tool just because this skill predates the native one. Follow the active browser tool's snapshot, sign-in and handover rules.
 
 ## If the CLI fallback is needed: three checks
 
-1. **Installed?** `agent-browser --version`. If missing, follow
-   [the companion browser guide](https://github.com/dragonfly-thinking/fluency-agents-and-skills/blob/main/guides/browser-agent.md) from the kit (Node →
-   `npm i -g agent-browser` → browser engine), or ask the user for permission to
-   install. Install needs a working Node toolchain — if `npm` itself is missing, the
-   user needs Node first (point them at the kit's setup guide) before this skill can
-   run. See **Gotchas** for the common install failures.
-2. **Safety.** agent-browser launches its **own clean browser** — keep it that way.
+1. **Installed?** `agent-browser --version`. If missing and installation is authorised,
+   follow [the companion browser guide](https://github.com/dragonfly-thinking/fluency-agents-and-skills/blob/main/guides/browser-agent.md)
+   and the [current upstream installation instructions](https://agent-browser.dev/installation).
+   The npm route requires Node and npm; macOS also has a Homebrew route. Use a supported
+   install route, then `agent-browser install` to download its matching browser. Do not
+   assume an older Playwright-based repair applies to the installed version.
+2. **Safety.** Use a dedicated browser session/profile for the CLI fallback. Inspect its configuration before assuming it is clean; persisted sessions and attachment options can reuse existing logins.
    Never connect to the user's daily browser profile (their logins ride along) unless
    they explicitly insist after you've explained the risk. If a task requires logging
    in, pause and let the **user** type credentials into the browser window themselves.
@@ -82,15 +84,17 @@ When asked to *"fill this form based on this file"*:
 
 ## Gotchas
 
-- **`Executable doesn't exist… chromium-XXXX`** — the browser engine version drifted
-  from the CLI. Fix with `npx playwright@<pinned version> install chromium`; find the
-  pinned version via `npm ls -g agent-browser`.
+- **Missing browser executable** — check `agent-browser --version` and the installed
+  version's help, then use `agent-browser install` for the matching browser. Consult
+  upstream troubleshooting if an older version reports a Playwright-specific error;
+  do not guess a Playwright version from `npm ls -g agent-browser`.
 - **`Unsupported token "@e1"` or an element mismatch** — the `@ref` went stale after
   the page changed (or you never snapshotted). Run `agent-browser snapshot -i` again;
   refs only exist *after* a snapshot and go stale after any navigation or DOM change.
 - **`npm` not found** — `agent-browser` installs via npm, which needs Node. If `npm`
-  itself errors, the machine has no Node toolchain; the user must install Node first
-  (kit setup guide) — don't try to work around it.
+  is missing, check whether Node/npm is installed but absent from PATH. Repair that
+  route or use another supported installation method; do not assume all npm errors
+  mean Node is missing.
 - **Installed but "command not found"** — a global npm install can land outside the
   shell's PATH. Confirm with `npm ls -g agent-browser`; if it's there, the npm global
   bin directory isn't on PATH — have the user reopen the terminal or add it.

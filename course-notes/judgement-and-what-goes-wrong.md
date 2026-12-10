@@ -74,13 +74,13 @@ Simon Willison's framing is the clearest available — the **lethal trifecta**. 
 2. **Exposure to untrusted content** — anything fetched or sent.
 3. **The ability to communicate externally** — send, post, publish, call an API.
 
-**With all three, an attack is possible. Break any one and it isn't.** That's the useful part: they don't have to eliminate risk, they have to remove a leg.
+**Combining all three creates a route for data theft.** Removing one limits that route; it does not eliminate every kind of prompt-injection harm.
 
 Not a fringe concern, and say so — in **May 2026 the Five Eyes agencies** (CISA, NSA and their UK, Canadian, Australian and New Zealand counterparts) issued joint guidance on agentic AI naming prompt injection as a core attack class, stating that *"strong governance, explicit accountability, rigorous monitoring and human oversight are not optional safeguards but essential prerequisites."* Real findings have been published against widely-used enterprise AI features.
 
 **The practical answer, in one sentence: it drafts, they send.**
 
-Read their email, write the replies, never send them. That breaks leg three, costs one button press, and is far more robust than trying to sanitise everything you read. Generalise it: **nothing leaves the building under their name without a human pressing the button.** Offer this before you're connected to anything outbound, not after.
+Read their email and prepare replies for human review. This limits unauthorised sending, but **does not remove all external communication**: a web request, tool call or URL can also carry private data. Willison's [original explanation](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) explicitly includes those routes. Pair draft-only workflows with scoped file/tool access and network controls; do not describe a prompt instruction as an enforced barrier.
 
 Two supporting habits:
 
@@ -119,7 +119,7 @@ If the answers are uncomfortable, the fix is usually **narrower reach**, not mor
 
 ## Verifying work
 
-⚠️ **Never mark your own homework, and tell them not to let you.** Asked whether your own work is good, you'll produce sycophancy plus a reasoning trace — two of the five limitations in one answer.
+**Self-checks and independent checks serve different purposes.** Check your own output against requirements and source evidence. For an independent assessment, use a separate reviewer and describe what context it received; a fresh context still shares possible model biases.
 
 - **Ad hoc:** the **`verify-work`** skill spins up **fresh adversarial subagents** checking finished work against what was actually asked, requirement by requirement. Fresh context reduces drafting carry-over; source evidence and explicit requirements remain essential.
 - **Repeatable:** for a process run often where the correct answer is known, build the verification step **into the skill or routine itself**, so it can't be skipped on a busy day.

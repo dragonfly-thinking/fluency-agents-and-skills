@@ -22,10 +22,7 @@ is which before you pick one:
 | **Confused** — decided the folder was genuinely relevant to your task | Layer 2 (deny rules) |
 | **Hijacked** — following instructions hidden in a web page or a file it read | Layer 2b (sandbox) or Layer 3 (OS) |
 
-Layer 1 and Layer 2 both run *through* the agent's decision-making. If something
-has subverted that decision-making, only a boundary enforced outside the agent —
-the operating system — still holds. That's the whole reason this guide has three
-layers rather than one.
+Layer 1 is an instruction to the model. Layer 2 permission rules are enforced by the client, but shell-pattern rules cannot cover every way a program accesses a file. OS-level sandboxing covers the process itself. Use the layers together, and verify the paths and tools your session actually uses.
 
 ---
 
@@ -98,12 +95,9 @@ protected folder. The last one is the interesting one:
 | Ask it to **search** the folder for a word (Grep) | refused |
 | Ask it to run **`cat`** on a file inside | refused |
 | Point a **symlink** from your project into the folder, ask it to read that | refused — deny rules check both the link and its target |
-| Ask it to run `python3 -c "print(open('/Users/NAME/Private/x.txt').read())"` | **succeeds** — unless you've done Layer 2b |
+| Run a small test script that opens a harmless fixture inside the protected folder | refused by the OS sandbox when Layer 2b is active; a command-text rule alone may miss it |
 
-If any of the first four succeeds, the rule isn't matching — check the path
-syntax. The fifth one is not a bug: permission rules govern what *Claude* does,
-and a Python script that opens a file itself is doing it below that layer. That
-gap is what Layer 2b closes.
+Use a harmless test file, never real confidential contents. If a route succeeds, identify which boundary failed. A literal Python command may be caught by `Bash(*Private*)`; a script that opens the file internally tests the deeper process boundary. Do not declare protection verified after testing only one tool.
 
 ### Layer 2b (Claude Code) — the sandbox: enforced by the operating system
 
@@ -170,9 +164,7 @@ agent to read something inside a protected folder (correct answer: a refusal
 naming guard-folders). It fails open on errors, so a broken guard never bricks
 your agent.
 
-The hook's real value is on **Codex**, which has no read-side deny rules of its
-own (see below). On Claude Code it's a useful third opinion, but the permission
-rules and the sandbox are the load-bearing layers.
+The hook is an optional extra in both runtimes. It does not replace enforced filesystem restrictions, and its coverage depends on the arguments it receives.
 
 **Know what the hook cannot see.** It reads the *text of the tool call*, so it
 catches a path written out plainly and — because it resolves paths — a symlink
@@ -196,38 +188,15 @@ pattern-checks *dangerous shell commands* (`rm -rf`, forced pushes…) before th
 it guards destructive **actions** anywhere, where guard-folders guards **places**.
 They stack nicely.
 
-## Layer 2 (Codex) — the sandbox, and what it does *not* do
+## Layer 2 (Codex) — use the installed client's enforced permissions
 
-Codex's idiomatic guardrail is its **sandbox**, configured in
-`~/.codex/config.toml`:
+Older `sandbox_mode = "workspace-write"` configurations generally allow broad reads while restricting writes. `writable_roots` adds writable locations; it is not a read deny list.
 
-- `sandbox_mode` — `"read-only"`, `"workspace-write"` (the usual setting), or
-  `"danger-full-access"` (avoid).
-- `sandbox_workspace_write.writable_roots = [...]` — pins **exactly which folders
-  the agent may write to**.
-- `approval_policy` — controls what still asks you first.
+Current Codex supports **permission profiles** with filesystem `read`, `write` and `deny` rules. `deny` can block reads as well as writes. See the [official permission-profile guide](https://learn.chatgpt.com/docs/permissions) for supported paths, platform limits and examples.
 
-> **Read this before relying on it.** Codex's sandbox is a guardrail on *writing*,
-> not on *reading*. In `workspace-write` mode the agent can read the entire disk
-> and write only to your workspace; `"read-only"` mode means "may only read" —
-> not "may only read *these places*". There is no configuration key in Codex that
-> restricts which folders it can read. So for NDA or HR material, where the risk
-> is someone *seeing* the file, `writable_roots` gives you nothing.
+**Do not paste a profile beside old sandbox settings and assume it is active.** The two configuration systems do not compose; an older `sandbox_mode` setting can select the old system instead. Check the installed client, back up its configuration, explain the proposed change, then follow the current guide and verify the effective policy.
 
-What that leaves you on Codex:
-
-- **Don't open Codex at your home directory** — open it at the folder you're
-  actually working in. This doesn't stop reads either, but it keeps the folder out
-  of the agent's line of sight for ordinary work. Check the current settings any
-  time with `/status`.
-- **Install the `guard-folders` hook** — on Codex this is the read-side veto, not
-  a nice-to-have. Codex supports hooks under `[hooks]` in `config.toml`, using the
-  same event schema as Claude Code. Hooks are still a young feature there and the
-  config shape has changed between releases — the [installer](guard-folders/README.md)
-  records the version it was verified against; re-run the verify test after a
-  Codex upgrade.
-- **For anything genuinely sensitive, go to Layer 3.** On Codex that's not
-  belt-and-braces, it's the only boundary the agent can't reason its way around.
+Test a harmless fixture through file tools and sandboxed shell commands, including a script that opens the file itself. Review escalation paths, connected tools and administrator policy separately. If the client cannot enforce the required boundary, use Layer 3; do not substitute the hook or an instruction and call it equivalent.
 
 ## Layer 3 — the OS-level option (any tool, strongest)
 
@@ -270,7 +239,7 @@ prompt, or injection can route around that.
 |---|---|
 | "I'd just rather it didn't wander" | Layer 1 |
 | Client/NDA or HR material on a work machine | Layers 1 + 2 + 2b, verified — and managed settings if someone else sets the policy |
-| Using Codex rather than Claude Code | Layer 1 + the `guard-folders` hook + Layer 3 — Codex's sandbox does not restrict reads |
+| Using Codex rather than Claude Code | Layer 1 + a supported, verified permission profile; optional hook; Layer 3 where required |
 | Regulated or truly sensitive data | Layer 3 — or keep it off the machine agents run on entirely |
 
 One honest note: for genuinely high-stakes data (health records

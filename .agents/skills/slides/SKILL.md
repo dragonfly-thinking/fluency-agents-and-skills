@@ -42,7 +42,7 @@ Use for **repeat presentations** in an already-established style:
 3. Take the content
 4. Generate the deck in that established style
 
-If no saved brands exist yet, start brand discovery automatically.
+Use a supplied brand guide, DESIGN.md or explicit style request before starting discovery. Ask only for consequential missing preferences. If no style is supplied or saved, offer discovery or choose a clearly stated default when the user wants the deck immediately.
 
 ---
 
@@ -51,7 +51,7 @@ If no saved brands exist yet, start brand discovery automatically.
 A single `.html` file that:
 - **Works anywhere** — Chrome, Safari, Firefox, Edge
 - **Looks professional** — custom typography, smooth animations, polished design
-- **Needs no internet** — self-contained except fonts (see Gotchas)
+- **Needs no internet** — inline scripts and styles, embedded images and fonts or system font stacks
 - **Is easy to share** — email the file, upload to Drive, or publish with Here.now
 
 ### Navigation to build in
@@ -102,9 +102,15 @@ After `/slides new`, persist the chosen style in a user-approved data directory,
 }
 ```
 
-On `/slides`, read this file, list `brands` by key, and generate in the selected brand's system. When the user says "make slides using my Company Pitch style" or "in the Team Updates brand", match the key. Add a new top-level key each time discovery runs; never overwrite an existing brand unless the user asks.
+On `/slides`, read this file, list `brands` by key, and generate in the selected brand's system. When the user says "make slides using my Company Pitch style" or "in the Team Updates brand", match the key. Add each new brand under the `brands` object; never overwrite an existing brand unless the user asks.
 
 ---
+
+## Check the finished deck
+
+Open the actual HTML in an available browser before handing it over. Inspect every slide for clipping, overlap and legibility at the intended presentation size; compare names, numbers and quotations with the supplied content. Test the listed navigation keys, overview and fullscreen controls. Provide visible navigation and a reduced-motion option. If browser inspection is unavailable, state what remains unchecked.
+
+For a requested PDF export, add print CSS that shows every slide in order, one slide per page, and removes navigation and animation. Inspect the exported PDF; printing only the currently visible slide is not a complete deck. Do not promise cross-browser testing unless it was performed.
 
 ## Tips to pull from the user
 
@@ -127,7 +133,7 @@ On `/slides`, read this file, list `brands` by key, and generate in the selected
 
 ## Gotchas
 
-- **Fonts are the one external dependency.** Everything else must be inline and self-contained. If the deck may be shown offline, embed the fonts as `@font-face` data URIs or fall back to a system font stack — a deck that loads its fonts from a CDN will render in Times New Roman on a plane.
+- **Keep the deck offline-capable.** Embed fonts as `@font-face` data URIs or use a system font stack; inline scripts and CSS and embed images. Do not depend on a font CDN.
 - **Persist the brand, then test reuse.** Save the chosen brand outside the installed package and read it on the next run. Check the resulting deck applies it; a saved config alone is not the outcome.
 - **Commit to the brand's system.** Pulling in off-brand colours or a second heading font on a saved-brand deck defeats the point. Read the brand's `colors`/`typography` and stay inside them.
 - **Right tool check.** A single scrollable page is Visual Explainer's job, and a print-ready document is PDF Create's — only build a paged deck here.

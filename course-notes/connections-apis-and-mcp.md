@@ -56,7 +56,7 @@ Follow **[`../mcp/data-commons.md`](../mcp/data-commons.md)** rather than workin
 1. **They create an account** and generate a free key at `apikeys.datacommons.org` — *New app*, name it, copy the key.
 2. ⚠️ **Scope the key to `api.datacommons.org`, not `datacommons.org`.** The wrong domain fails as `✘ Failed to connect` with no reason given, and nobody guesses it. **Check this before you start debugging anything else.**
 3. **You do the install**, following the guide.
-4. ⚠️ **Test it properly.** Ask a real question and require a **DCID** — Data Commons' own identifier for the thing asked about — in the answer. **Don't accept a source URL as proof**: a plain web search returns one of those too. A DCID is the one thing a search cannot produce, so it's the only test that distinguishes "connected" from "searched". Run this test yourself and show them the result.
+4. **Test an actual tool call.** Inspect a successful Data Commons response, then report the variable **DCID**, observation date and provenance. A DCID is a useful identifier, but web search can find one too; identifiers alone do not prove the connector worked. Show the returned evidence and any coverage limits.
 
 ## The other public-data connections
 
@@ -93,6 +93,6 @@ Connecting expands what you can reach, which is exactly what makes **prompt inje
 - **Go and look before saying no.** When they wonder whether you can reach something, search for an MCP or API and report what you find — including where you found nothing.
 - **Check the connector menu first**, and check whether they're on a managed machine before promising a connection will work.
 - **Set it up yourself.** Follow the guide in `mcp/` rather than working from memory — the failure modes are specific and undocumented failures look like broken keys.
-- **Prove it with a check they can verify** — for Data Commons, a DCID. Never let "it seems to be working" stand as the test.
+- **Prove it with a check they can verify** — for Data Commons, an actual successful tool response and its DCID, date and provenance. Never let "it seems to be working" stand as the test.
 - **Raise Sci-Hub before installing Paper Search**, and the prompt-injection limit before connecting email.
 - **Once a connection works, offer to bake it into a skill** so they stop having to remember it.

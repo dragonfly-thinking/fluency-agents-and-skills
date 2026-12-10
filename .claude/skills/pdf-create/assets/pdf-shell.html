@@ -8,9 +8,9 @@
   @page {
     size: A4;
     margin: 22mm 20mm 20mm 20mm;
-    /* Branded footer page number. Headless Chrome renders margin boxes
-       inconsistently — verify the number appears, or drop --no-pdf-header-footer
-       and let Chrome print its own footer instead. */
+    /* Branded footer page number. Verify browser support in the rendered PDF.
+       If using the browser's own footer instead, remove this margin box so the
+       page number is not duplicated; inspect any date and local path it adds. */
     @bottom-center {
       content: counter(page);
       font-family: Georgia, "Times New Roman", serif;
@@ -20,7 +20,7 @@
   }
 
   :root {
-    /* Swap these three for the brand's tokens when a tools.md brand spec exists. */
+    /* Apply the supplied brand guide or saved brand tokens when available. */
     --ink: #1a1a1a;
     --accent: #0563FA;
     --muted: #666;

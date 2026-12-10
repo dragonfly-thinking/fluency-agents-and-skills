@@ -1,47 +1,40 @@
-# Critical Review — worked example
+# Critical review — worked example
 
-A short worked example so you can see the shape of what the skill returns.
+This is a **fictional exercise**. The source figures below are invented teaching material, not real statistics. The example demonstrates the two methods; either can run directly or in its optional worker.
 
-## Input (draft paragraph)
+## Supplied source material
 
-> *Australia's unemployment rate has risen sharply to 5.1% in early 2026, marking the third consecutive quarterly increase. This trend demands immediate intervention through expanded wage subsidies, which have proven effective in every developed economy that has tried them.*
+**Harbour Pilot Evaluation, section 2 (fictional):** 180 people completed the pilot. Of those, 60% were employed at entry and 72% at the three-month follow-up. The evaluation had no comparison group, and participants were not randomly selected. It covered one local programme and did not compare alternative interventions.
 
-## What critical-friend returned
+## Draft paragraph
 
-> **The argument as I read it.** The claim is that Australia's labour market is deteriorating and that wage subsidies are the right response, justified by their universal success elsewhere.
+> 200 people completed our pilot, which increased their employment rate by 20 percentage points. This proves the programme will work nationally and should receive immediate nationwide funding.
+
+## Reasoning findings (`critical-review`)
+
+> **Core argument:** The pilot's reported results are offered as proof that national expansion is justified.
 >
-> **Sharpest pushbacks:**
+> **Main objections:**
+> 1. The draft infers causation from a before-and-after change without a comparison group. Other factors could explain some or all of the change.
+> 2. Results from one selected group do not establish national effectiveness. Other regions, participant needs and delivery conditions may differ.
+> 3. Immediate national funding requires a judgement about cost, alternatives and uncertainty, which the supplied evaluation does not address.
 >
-> 1. **"Every developed economy" is a sweeping generalisation.** Wage subsidies are contested in OECD policy literature — Germany's Kurzarbeit is often cited as successful, but US Paycheck Protection is more mixed. The argument needs the comparison narrowed and the success criteria specified.
-> 2. **"Demands immediate intervention" smuggles in urgency.** Three quarters of rising unemployment from a historically low base may or may not constitute a crisis. The draft assumes a threshold without naming it.
-> 3. **No counterfactual is considered.** What happens without intervention? Is the rise cyclical, structural, or post-stimulus correction? The intervention choice depends on the diagnosis.
+> **Strongest counter-position:** A larger, independently evaluated trial may be justified before nationwide expansion. This is an alternative to test, not a conclusion established by the source.
 >
-> **Strongest counter-position.** A thoughtful Treasury sceptic would argue that wage subsidies are politically attractive but economically dubious: they prop up jobs that the market is signalling shouldn't exist, delay structural adjustment, and create fiscal commitments that are hard to unwind. The Kurzarbeit comparison is misleading because Germany's labour market institutions are fundamentally different from Australia's.
+> **Conditions that would weaken the argument:** The improvement would have happened without the programme; benefits would not carry over to other populations; or alternatives would achieve better outcomes at the same cost.
 >
-> **What would have to be true for the writer to be wrong:**
-> - The unemployment rise must be transitory (not structural)
-> - Wage subsidies must outperform direct income support on cost-per-job-saved
-> - The Australian institutional context must be closer to Germany's than to the US's
->
-> **Voices missing:** small business owners (who bear administrative costs), Treasury (fiscal sustainability), affected workers themselves (do they want subsidies or transitions?), the Reserve Bank (monetary policy interaction).
+> **Missing perspectives:** Participants who left early, potential participants in other regions, delivery staff and those responsible for funding alternatives.
 
-## What fact-checker returned
+## Evidence findings (`fact-check`)
 
-> **Claims checked: 2**
->
-> **✗ Incorrect (1)**
-> - **Claim:** "Australia's unemployment rate has risen sharply to 5.1% in early 2026"
->   **Actual figure:** 4.2% as of March 2026
->   **Source:** Australian Bureau of Statistics, Labour Force Survey, March 2026 — abs.gov.au
->   **Suggested correction:** "Australia's unemployment rate stands at 4.2% as of March 2026, up from 3.9% in late 2025."
->
-> **? Unverifiable (1)**
-> - **Claim:** "Wage subsidies have proven effective in every developed economy that has tried them"
->   **Why unverifiable:** Sweeping comparative claim with no single authoritative source to check against. Web search surfaces mixed assessments — Germany's Kurzarbeit is widely cited as effective (OECD), but US Paycheck Protection and Spain's ERTE produced more contested outcomes. "Every developed economy" is not supportable.
->   **Suggestion:** Replace with named programmes and named outcomes (e.g. "Germany's Kurzarbeit reduced unemployment volatility during 2008–2010 per OECD analysis; outcomes elsewhere have been more mixed").
+| Claim | Verdict | Evidence or limit |
+|---|---|---|
+| 200 people completed the pilot | Incorrect against supplied material | Section 2 records 180 completers; it does not establish how many people benefited causally |
+| Employment increased by 20 percentage points | Incorrect against supplied material | 72% − 60% = **12 percentage points**; the relative increase is 20% |
+| The pilot proves national effectiveness | Unsupported by supplied material | One selected group, no comparison group, no national study |
 
-## Summary (the synthesised block the skill produces)
+These are checks against the fictional evaluation, **not independent verification of a real programme**. No web search is needed for this exercise.
 
-> - **Strongest pushback:** "Every developed economy" is unsupportable — the evidence is mixed across countries. Narrow the claim.
-> - **Most significant factual issue:** The unemployment figure is wrong — 5.1% claimed; actual is 4.2% per ABS (March 2026).
-> - **Recommendation:** Revise. The factual error is fixable in a sentence; the comparison needs narrowing with named programmes before it goes out.
+## Combined recommendation
+
+> **Revise.** Correct the participant count and percentage-point calculation. Describe the observed change without claiming causation or national effectiveness. Identify the evidence needed to justify expansion. The source supports a limited observation, not the funding decision by itself.

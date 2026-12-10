@@ -17,11 +17,14 @@ enough. Read on if you want to know what it's doing, or to do it by hand.
 
 [**anydoc**](https://github.com/firecrawl/anydoc) converts Word, PowerPoint,
 Excel, OpenDocument, RTF, EPUB, CSV and text-based PDFs into clean Markdown in
-milliseconds. It runs **entirely on your computer** — no API key, no account,
-nothing sent anywhere, no cost. Headings, tables, lists, links and footnotes all
-survive.
+milliseconds. Its default local conversion needs no API key or account and
+does not upload document content. Opt-in hosted OCR (`--ocr hosted`) sends the
+whole document to Firecrawl; it is a separate route. Headings, tables, lists,
+links and footnotes are supported, but check the output for losses. Reading
+the result into a cloud model has its own data flow and usage cost.
 
-**Nothing to install.** Your agent runs it with `npx`, which fetches the tool and
+**No separate global install required.** With Node/npm available, your agent
+runs it with `npx`, which downloads the tool and
 runs it in one go:
 
 ```bash
@@ -32,11 +35,9 @@ If you convert documents often, ask your agent to install it permanently
 (`npm install -g @firecrawl/anydoc`) so every run is instant. Either way, your
 agent handles it — you don't need to touch a terminal.
 
-> **Needs Node.** 20 is the technical floor, but **install 24** — Node 20 went
-> end-of-life on 30 April 2026, and 24 "Krypton" is the current Active LTS. The
+> **Needs a supported Node version.** Check the package's current engine requirement and [Node's release table](https://nodejs.org/en/about/previous-releases). Node 24 remains an LTS option; it is no longer the newest LTS line. Do not use end-of-life Node 20 for a new setup. The
 > `convert-docs` skill's [`setup-node.md`](../.claude/skills/convert-docs/setup-node.md)
-> installs the right version for you and explains why not to use `brew install node`
-> or `nvm install --lts`. Many people who've installed Claude Code or Codex already
+> provides the setup workflow. Check its version assumptions against the current release table before installing. Many people who've installed Claude Code or Codex already
 > have a usable Node. If you don't, two options need nothing at all — the browser
 > version below, or letting your agent read the file directly (Route 1b).
 > Your agent will pick one and finish the job, then offer to set Node up for next
@@ -74,8 +75,7 @@ out empty or garbled, escalate.
 
 For a digitally-created PDF or Word file, your agent can also just read the file
 and write the Markdown out itself. Slower and it uses up context on a long
-document, but it needs absolutely nothing installed. This is the automatic
-fallback when Route 1 isn't available.
+document, and it depends on the agent's available document tools. This can be a fallback when Route 1 isn't available. Content read by a cloud-backed model is sent to its provider; normal model usage and privacy terms apply.
 
 ## Route 2 — the one-key route: OpenRouter (recommended)
 
@@ -86,18 +86,18 @@ the kit's `openrouter.py` engine script covers images and search, but has no PDF
 path, so the agent makes this request itself. OpenRouter's **`file-parser`**
 feature attaches a PDF to any model request, with a choice of engine:
 
-| Engine | What it's for | Cost |
+| Engine | What it's for | Parsing charge, before model usage |
 |---|---|---|
-| **`cloudflare-ai`** | Converts ordinary PDFs to **Markdown** | **Free** |
-| **`mistral-ocr`** | True OCR for **scanned/image-heavy** documents | **$2 per 1,000 pages** |
+| **`cloudflare-ai`** | Converts ordinary PDFs to **Markdown** | No parsing surcharge; model usage still applies |
+| **`mistral-ocr`** | True OCR for **scanned/image-heavy** documents | **$2 per 1,000 pages**; US region **$2.20** |
 | **`native`** | The model reads the PDF itself, where it can | Input tokens only |
 
 > ⚠️ **Always set `engine` explicitly — the fallback is the paid one.** If the
 > request omits `engine`, OpenRouter tries the model's native file handling and
-> then falls back to **`mistral-ocr`**, which bills. The free route is only free
-> if you name it. This matters most exactly where it's easiest to forget: the
-> batch case below, where "convert all 70 PDFs" is the difference between $0 and
-> a real invoice. If you wrap this in a script, hard-code the engine.
+> then falls back to **`mistral-ocr`**, which adds an OCR charge. Naming
+> `cloudflare-ai` avoids that parsing surcharge, but the request still uses a
+> model and may incur model charges. Estimate both before a batch; set the
+> intended engine explicitly in any script.
 
 The key lives at `~/.fluency/openrouter.key` (see
 [`../mcp/openrouter.md`](../mcp/openrouter.md)) — read it from there rather than
@@ -161,9 +161,9 @@ current rate).
 | Document | Route | Cost |
 |---|---|---|
 | Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV | **1** — anydoc | free |
-| Exported PDF (real text, not a scan) | **1** — anydoc, else **1b** | free |
+| Exported PDF (real text, not a scan) | **1** — anydoc, else **1b** | local converter free; model usage for 1b |
 | No Node, a few files | **1** — anydoc in the browser | free |
-| No Node, a whole folder | **1b** — agent reads it, or install Node once | free |
+| No Node, a whole folder | **1b** where supported, or install Node once | model usage for 1b |
 | Scanned pages, photographed documents | **2** with `mistral-ocr` | $2 / 1,000 pages |
 | Image/figure-heavy documents where everything must survive | **3** — Mistral direct | per page |
 | Hundreds of documents on a budget | **1** for all of them; escalate only the ones that come out mangled | free |

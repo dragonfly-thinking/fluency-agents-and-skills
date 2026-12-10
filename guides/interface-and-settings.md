@@ -20,7 +20,7 @@ The ladder, from cautious to trusting:
 | **Manual** *(the config name is `default`)* | Reads only | Your first week, or unfamiliar territory |
 | **Plan mode** | Reads, searches, and shell commands that *explore* — but it will not edit your files until you approve the plan | Starting anything non-trivial; staying the director |
 | **Accept edits** | Reads, file edits, and everyday file commands (`mkdir`, `mv`, `cp`…) | Iterating on something you're actively reviewing |
-| **Auto** | **Everything**, with an automated safety check reviewing actions as they go | Long tasks, once you trust the direction |
+| **Auto** | Eligible actions after automated review; restrictions still apply | Long tasks, once you trust the direction |
 | **Bypass / full access** | Everything, with nothing reviewing it | Rarely. Only where nothing can be damaged — and never with sensitive material around (see [`folder-guardrails.md`](folder-guardrails.md)) |
 
 Two things worth being precise about, because the names invite the wrong
@@ -30,8 +30,7 @@ assumption:
   and run shell commands to look around. It's "propose before changing", not
   "sit still".
 - **Auto is not a slightly-relaxed Accept-edits.** Accept edits frees up *file
-  editing*; auto lets **everything** run and leans on an automated reviewer
-  instead of you. That's a genuinely bigger step, and worth taking deliberately.
+  editing*; auto reviews eligible actions automatically; blocked actions remain blocked. That's a genuinely bigger step, and worth taking deliberately.
 
 In every mode, your own deny rules still apply, and writes to protected paths
 (your git repo internals, the agent's own config) are never auto-approved except
@@ -93,10 +92,7 @@ or out-of-bounds should stay a human decision.
 
 ## 4. Quick fixes for the classic snags
 
-- **Skill not showing when you type `/`?** Usually installed into a project's
-  `.claude/skills/` instead of the global `~/.claude/skills/` — ask your agent to
-  check and move them — then **start a new session** (new skills/agents load at
-  session start).
+- **Skill missing?** Use the correct selector: Claude `/`, Codex CLI/IDE `/skills` or `$`, ChatGPT `@`. Check the installation scope and metadata before moving anything. Current clients detect skill changes; try Claude's `/reload-skills` or restart if necessary. See [Where Things Live](../course-notes/where-things-live.md).
 - **Agent seems frozen mid-task?** Look for a **permission prompt waiting
   quietly** — routines and long tasks especially.
 - **Everything suddenly feels dumber?** Check `/context` — you're probably deep
@@ -106,7 +102,6 @@ or out-of-bounds should stay a human decision.
 
 ---
 
-*Mode names and behaviour re-checked against Claude Code's current documentation on
-**2026-09-01** — the ladder and the allow/ask/deny model still hold. This remains the
+*Permission descriptions checked against [Claude Code's permission documentation](https://code.claude.com/docs/en/permissions) on **2026-12-10**. This remains the
 fastest-moving part of both tools: if a mode name here doesn't match what you see,
 trust the tool and ask your agent to check the current docs.*

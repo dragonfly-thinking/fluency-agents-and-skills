@@ -57,18 +57,16 @@ At **https://openrouter.ai/keys** → **Create Key** → name it (e.g. "Fluency"
 The kit's OpenRouter capabilities run through one small, pre-tested engine script
 that ships in this repo at `mcp/scripts/openrouter.py`. Put it in place:
 
-Run this **from inside the cloned kit repo** (`cd` there first if you aren't):
+Run this from the kit's top-level folder, whether it came from a ZIP download or a Git clone. No Git installation is required:
 
 ```bash
+cd ~/fluency-agents-and-skills || exit 1
+[ -f mcp/scripts/openrouter.py ] || { echo "Kit script not found; check the folder."; exit 1; }
 mkdir -p ~/.fluency/bin
-cp "$(git rev-parse --show-toplevel)/mcp/scripts/openrouter.py" ~/.fluency/bin/openrouter.py
+cp mcp/scripts/openrouter.py ~/.fluency/bin/openrouter.py
 ```
 
-Two deliberate choices there: `git rev-parse --show-toplevel` finds the repo root
-from any subdirectory, so the command works wherever in the kit you happen to be;
-and it **always overwrites**. The script is a kit artifact, not your data — so
-re-running this step is how you pick up the latest version. Worth doing whenever
-you `git pull` the kit.
+Use the actual kit location if it differs. On an update, inspect an existing helper before copying: preserve a customised version, or back it up before adopting the kit version. Do not assume everything under `~/.fluency/` is disposable.
 
 Then save the key the user gives you — and **never echo it back afterwards**:
 

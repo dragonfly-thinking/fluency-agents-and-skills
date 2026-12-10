@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Preview or safely install the kit. Requires Python 3.11+. No network access."""
 import argparse
+import copy
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -10,7 +11,8 @@ import shutil
 import tempfile
 import tomllib
 
-RETIRED = ('writing-editor', 'project-planner', 'web-searcher')
+RETIRED = ('writing-editor', 'project-planner', 'web-searcher', 'critical-friend')
+RENAMED_ROLES = {'critical_friend': 'critical_reviewer'}
 REGISTRY_HEADER = re.compile(r'(?m)^\[agents\.([A-Za-z0-9_]+)\][ \t]*(?:#[^\n]*)?\n')
 
 def blob(data):
@@ -51,31 +53,43 @@ def stock_fingerprint(previous, relative):
     prefix = relative + '/'
     return {k[len(prefix):]: v for k, v in files.items() if k.startswith(prefix)} or None
 
-def migrate_registry(text, previous, runtime, protected_roles=()):
-    """Change only exact known stock agent tables, preserving all unrelated text."""
+def registry_definition(runtime, role):
+    path = runtime / 'agents' / (role.replace('_', '-') + '.toml')
+    if not path.is_file():
+        return None
+    definition = tomllib.loads(path.read_text())
+    return {'description': definition['description'],
+            'config_file': 'agents/' + role.replace('_', '-') + '.toml'}
+
+def known_registry(history, role, entry):
+    return any(role in release['agent_registry'] and
+               entry == release['agent_registry'][role] for release in history)
+
+def known_stock(history, installed, relative, actual):
+    return actual is not None and (actual == installed.get(relative) or any(
+        actual == stock_fingerprint(release, relative) for release in history))
+
+def migrate_registry(text, history, runtime, protected_roles=()):
+    """Change only exact stock tables; preserve custom roles and unrelated text."""
     parsed = tomllib.loads(text)
+    expected_config = copy.deepcopy(parsed)
     current = parsed.get('agents', {})
     changes = []
-    matches = list(REGISTRY_HEADER.finditer(text))
-    for match in reversed(matches):
+    known_roles = set().union(*(release['agent_registry'] for release in history))
+    for match in reversed(list(REGISTRY_HEADER.finditer(text))):
         role = match.group(1)
-        if role not in previous['agent_registry']:
+        if role not in known_roles:
             continue
         if role in protected_roles:
             changes.append('PRESERVED registry for customised/unknown worker ' + role)
             continue
-        current_definition = runtime / 'agents' / (role.replace('_', '-') + '.toml')
-        if current_definition.exists():
-            new_definition = tomllib.loads(current_definition.read_text())
-            expected = {'description': new_definition['description'], 'config_file': 'agents/' + role.replace('_', '-') + '.toml'}
-            if current.get(role) == expected:
-                continue
-        if current.get(role) != previous['agent_registry'][role]:
+        expected = registry_definition(runtime, role)
+        if expected is not None and current.get(role) == expected:
+            continue
+        if not known_registry(history, role, current.get(role)):
             changes.append('PRESERVED customised registry role ' + role)
             continue
-        # Stop at any next table, not just another agent table. Preserve comments
-        # and blank lines following the last key/value line.
-        next_table = re.search(r'(?m)^\[', text[match.end():])
+        next_table = re.search(r'(?m)^[ \t]*\[', text[match.end():])
         end = match.end() + next_table.start() if next_table else len(text)
         segment = text[match.end():end]
         last_value = 0
@@ -85,22 +99,42 @@ def migrate_registry(text, previous, runtime, protected_roles=()):
             if line.strip() and not line.lstrip().startswith('#'):
                 last_value = offset
         cut = match.end() + last_value
-        if role.replace('_', '-') in RETIRED:
+        target_role = RENAMED_ROLES.get(role, role)
+        definition = registry_definition(runtime, target_role)
+        if role in RENAMED_ROLES and target_role in current:
+            # Already registered: retire the duplicate stock name only.
+            replacement = ''
+            changes.append('retired stock registry alias ' + role)
+        elif definition is None:
             replacement = ''
             changes.append('retired stock registry role ' + role)
         else:
-            definition = tomllib.loads((runtime / 'agents' / (role.replace('_', '-') + '.toml')).read_text())
-            replacement = '[agents.' + role + ']\ndescription = ' + json.dumps(definition['description']) + '\nconfig_file = "agents/' + role.replace('_', '-') + '.toml"\n'
-            changes.append('updated stock registry role ' + role)
+            replacement = '[agents.' + target_role + ']\ndescription = ' + json.dumps(definition['description']) + '\nconfig_file = ' + json.dumps(definition['config_file']) + '\n'
+            changes.append(('renamed ' + role + ' to ' if role != target_role else 'updated stock registry role ') + target_role)
+        expected_roles = expected_config.setdefault('agents', {})
+        expected_roles.pop(role, None)
+        if replacement:
+            expected_roles[target_role] = definition
         text = text[:match.start()] + replacement + text[cut:]
-    tomllib.loads(text)  # Never write an invalid TOML result.
+    actual_config = tomllib.loads(text)
+    # Text editing must preserve every value outside the intended stock roles.
+    # This also rejects apparent headers inside TOML multiline strings.
+    for config in (expected_config, actual_config):
+        if config.get('agents') == {}:
+            config.pop('agents')
+    if actual_config != expected_config:
+        raise ValueError('Registry text is ambiguous; no files changed. Review the config manually before upgrading.')
     return text, changes
 
 def install(root, home, runtime, apply=False):
     home = home.absolute()
     if home.is_symlink():
         raise ValueError('Selected home must not be a symlink')
-    previous = json.loads((root / 'scripts/previous-kit.json').read_text())
+    history = [json.loads(path.read_text()) for path in sorted((root / 'scripts').glob('previous*kit.json'))]
+    if not history:
+        raise ValueError('No stock release manifests found')
+    known_roles = set().union(*(release['agent_registry'] for release in history))
+    current_worker_roles = {path.stem.replace('-', '_') for path in (root / '.codex/agents').glob('*.toml')}
     skills = '.claude/skills' if runtime == 'claude' else '.agents/skills'
     agents = '.claude/agents' if runtime == 'claude' else '.codex/agents'
     state = home / '.fluency/install-manifests' / (runtime + '.json')
@@ -113,25 +147,19 @@ def install(root, home, runtime, apply=False):
     if runtime == 'codex':
         config = home / '.codex/config.toml'
         if blocked_path(config, home):
-            protected_roles.update(previous['agent_registry'])
+            protected_roles.update(known_roles | current_worker_roles)
         elif config.exists():
             config_text = config.read_text()
             current_roles = tomllib.loads(config_text).get('agents', {})
             supported_roles = {match.group(1) for match in REGISTRY_HEADER.finditer(config_text)}
-            for role, original in previous['agent_registry'].items():
+            for role in known_roles | current_worker_roles:
                 if role not in current_roles:
                     continue
-                if role not in supported_roles:
-                    protected_roles.add(role)
-                    continue
-                if current_roles[role] == original:
-                    continue
-                definition_path = root / '.codex/agents' / (role.replace('_', '-') + '.toml')
-                expected = None
-                if definition_path.exists():
-                    definition = tomllib.loads(definition_path.read_text())
-                    expected = {'description': definition['description'], 'config_file': 'agents/' + role.replace('_', '-') + '.toml'}
-                if current_roles[role] != expected:
+                expected = registry_definition(root / '.codex', role)
+                if role not in supported_roles or not (
+                    known_registry(history, role, current_roles[role]) or
+                    (expected is not None and current_roles[role] == expected)
+                ):
                     protected_roles.add(role)
             # A custom alias can keep using a kit file even after its original
             # role is retired. Preserve targets of any surviving alias.
@@ -142,7 +170,7 @@ def install(root, home, runtime, apply=False):
                 target = home / raw[2:] if raw.startswith('~/') else Path(raw)
                 if not target.is_absolute():
                     target = config.parent / target
-                for name in (*RETIRED, 'critical-friend', 'fact-checker', 'vault-librarian'):
+                for name in (*RETIRED, *(role.replace('_', '-') for role in current_worker_roles)):
                     role = name.replace('-', '_')
                     installed_path = home / '.codex/agents' / (name + '.toml')
                     if target.resolve() == installed_path.resolve() and alias != role:
@@ -172,7 +200,7 @@ def install(root, home, runtime, apply=False):
                 log.append('UNCHANGED ' + relative)
                 new_state[relative] = wanted
                 continue
-            if actual is None or actual not in (installed.get(relative), stock_fingerprint(previous, relative)):
+            if not known_stock(history, installed, relative, actual):
                 log.append('PRESERVED customised/unknown: ' + relative)
                 if relative.startswith(agents + '/'):
                     protected_roles.add(dest.stem.replace('-', '_'))
@@ -181,6 +209,10 @@ def install(root, home, runtime, apply=False):
         pending.append(('copy', source, dest, wanted))
         log.append(reason + ' ' + relative)
         new_state[relative] = wanted
+    # Do not remove the old working route when its replacement is customised.
+    for old_role, new_role in RENAMED_ROLES.items():
+        if new_role in protected_roles:
+            protected_roles.add(old_role)
     suffix = '.md' if runtime == 'claude' else '.toml'
     for name in RETIRED:
         relative = agents + '/' + name + suffix
@@ -192,7 +224,7 @@ def install(root, home, runtime, apply=False):
             log.append('PRESERVED legacy symlink: ' + relative)
             protected_roles.add(name.replace('-', '_'))
         elif dest.exists():
-            if fingerprint(dest) == stock_fingerprint(previous, relative):
+            if known_stock(history, installed, relative, fingerprint(dest)):
                 pending.append(('retire', None, dest, None))
                 log.append('ARCHIVE retired stock agent ' + relative)
                 new_state.pop(relative, None)
@@ -205,7 +237,7 @@ def install(root, home, runtime, apply=False):
             log.append('PRESERVED config symlink')
         elif config.exists():
             old = config.read_text()
-            updated, changes = migrate_registry(old, previous, root / '.codex', protected_roles)
+            updated, changes = migrate_registry(old, history, root / '.codex', protected_roles)
             log.extend(changes)
             if updated != old:
                 pending.append(('config', updated, config, None))

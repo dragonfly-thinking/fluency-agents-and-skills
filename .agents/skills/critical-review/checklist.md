@@ -2,7 +2,7 @@
 
 The reasoning and factual lenses; use only the lenses relevant to the request.
 
-## Critical Friend (argument lens)
+## Reasoning lens (`critical-review` method)
 
 - [ ] What is the writer claiming? (One sentence)
 - [ ] What evidence are they using to support it?
@@ -12,17 +12,17 @@ The reasoning and factual lenses; use only the lenses relevant to the request.
 - [ ] Whose perspective is missing from the argument?
 - [ ] What would have to be true for the writer's view to be wrong?
 
-## Fact-checker (evidence lens)
+## Evidence lens (`fact-check` method)
 
 - [ ] What factual or statistical claims appear in the draft?
-- [ ] For each numerical claim, what is the actual value (per the primary source)?
-- [ ] What is the source publisher, dataset/release, date, and URL?
+- [ ] For each factual claim, what does the relevant original source say (supplied material or retrieved primary evidence)?
+- [ ] What is the source dataset and date?
 - [ ] Are time-bound claims using current data, or stale data?
 - [ ] Are comparative claims using the right comparison group?
 - [ ] Are there claims that can't be verified — why not?
 
 ## Boundaries (what this review does not do)
 
-- Grammar and prose-level editing — handled by the `proofread` skill
-- Rewriting the draft — that's the user's job
-- Recommending what to do next — they identify; the user decides
+- Grammar and prose-level editing — handled by `proofread` skill
+- Rewriting the draft without authorisation — report findings, or make repairs when requested
+- Making the final decision — explain a proportionate recommendation; the user decides

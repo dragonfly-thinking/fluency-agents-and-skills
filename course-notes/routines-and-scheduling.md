@@ -8,7 +8,7 @@
 
 ## What it is
 
-A **routine** (Claude) or **scheduled task** (Codex) is a saved prompt that fires on a schedule — daily, weekly, or on demand — as a **full agent session**, with access to everything they've built: skills, subagents, folders, orientation file.
+A **scheduled task** (also called a routine in some interfaces) is a saved prompt that runs on a schedule. It can only use the skills, files, tools and permissions available in the environment where that run starts; check those explicitly.
 
 The framing worth giving: up to now, nothing happens unless they type something. After this, something other than them presses go.
 
@@ -16,7 +16,7 @@ The framing worth giving: up to now, nothing happens unless they type something.
 
 **The best first routine is not a new idea.** It's something they already made and already trust, put on a schedule.
 
-If they've built a [skill](skills.md) for a job they do regularly, schedule that. It proves the skill was real, the routine has a job worth doing, and you're debugging one new thing instead of two. `/proofread` and `/daily-brief` are both installed and work fine as a fallback if they haven't built their own.
+If they've built a [skill](skills.md) for a job they do regularly, schedule that. It proves the skill was real, the routine has a job worth doing, and you're debugging one new thing instead of two. The kit's `proofread` and `daily-brief` skills are useful starting points. Use the active runtime's invocation method (see [Skills](skills.md)).
 
 **Offer this the moment they finish building a skill** — the connection is obvious to you and invisible to them.
 
@@ -32,36 +32,32 @@ Why: setting up a routine means an unfamiliar screen with fields they've never s
 
 **Do the drafting for them.** Don't describe the method; run it.
 
-## ⚠️ Auto permissions, or a local routine stalls silently
+## Test permissions before leaving it unattended
 
-**The most common way a *desktop* routine fails, and it fails invisibly.**
+Run the task once while present. Check its output and approve only the recurring actions it actually needs. A local run can stall at a permission prompt; open its session to inspect the cause. An unattended environment may instead deny an action. Auto mode is not a guarantee that every action will proceed.
 
-On a **local / desktop scheduled task**, above the folder selector, is a permissions setting. Left asking for approval, the routine starts on schedule, hits its first action, and **sits waiting for a click that never comes** — they're asleep, in a meeting, or the app is closed. **No error. No notification. It just never finishes.**
+Check the task's own permission settings, allowed tools and account policy. Avoid granting broad access merely to make a routine finish. The [Claude Desktop scheduling guide](https://code.claude.com/docs/en/desktop-scheduled-tasks) describes testing with **Run now**; cloud tasks also have permission rules and can pause.
 
-**Check this before they finish setting anything up.** Set it to auto.
+Then match the model and frequency to the work, and inspect usage after the first run.
 
-**Scope it correctly when you explain it**, because it isn't universal: Claude **cloud** routines don't prompt mid-run at all, and Codex scheduled tasks default to never asking for approval for exactly this reason. **This is a local-desktop trap** — which is also the option you'll be steering most people to, so it will come up.
+## Local, cloud and session scheduling
 
-And when a user says a local routine "seems stuck on running", look for the permission prompt waiting quietly before investigating anything else.
+The table describes Claude Code's main options. Other products may offer different cloud tasks; check their available files and tools instead of assuming the same setup.
 
-The second setting: **match the model to the job.** Heavyweight for real thinking, fast for mechanical work. This is where cost actually lives.
-
-## The three ways to schedule
-
-|  | **Desktop scheduled task** | **Cloud routine** | **`/loop`** |
+|  | **Desktop scheduled task** | **Claude Code cloud task** | **Claude `/loop`** |
 |---|---|---|---|
 | Needs GitHub | **No** | **Yes** | No |
 | Sees their local files | **Yes** | No — a fresh copy from their repo | Yes |
-| Survives closing the session | Yes | Yes | No |
+| Runs while the session is closed | Yes | Yes | No |
 | Needs their machine on | Yes (awake, app open) | No | Yes |
 
-**Default to a desktop scheduled task.** No GitHub, no repository, and it works on their **real files** — which is the whole premise of working this way. Claude: **Routines → New routine → Local**. Codex: under **Scheduled**, against a local project folder. Or just set it up when asked: *"set up a daily review that runs every morning at 9am."*
+**Default to a desktop scheduled task.** No GitHub, no repository, and it works on their **real files** — which is the whole premise of working this way. In Claude Desktop, use **Scheduled** (or **Routines** in older interfaces) and select **Only on this computer** or **Local**. In Codex, select a supported local scheduling option and check its project folder. Or just set it up when asked: *"set up a daily review that runs every morning at 9am."*
 
-**Cloud routines are the "when my laptop is shut" option**, and the trade is real: a **GitHub repo** ([`../guides/github-basics.md`](../guides/github-basics.md)), a fresh copy pulled from it rather than their machine, and their files therefore travelling to a third party. Fine for most work; keep genuinely sensitive routines local, and say so rather than letting them find out.
+**Cloud routines are the "when my laptop is shut" option**, and the trade is real: a **GitHub repo** ([`../guides/github-basics.md`](../guides/github-basics.md)), a fresh copy pulled from it rather than their machine, and their files therefore travelling to a third party. A local run avoids copying the repository into a cloud execution environment, but content read by a cloud-backed model still goes to its provider. Check both data flows before using sensitive material.
 
-> ⚠️ **The failure signature to recognise, because it looks like their mistake and isn't:** they pick cloud, and it asks them to select a repository. If they don't have one, that screen is alarming. **They're in the wrong option, not doing it wrong.** GitHub is required for cloud and not required for the one on their computer. Back them out and choose local.
+> ⚠️ **The failure signature to recognise, because it looks like their mistake and isn't:** they pick cloud, and it asks them to select a repository. If they don't have one, that screen is alarming. **They're in the wrong option, not doing it wrong.** The repository requirement belongs to this Claude Code cloud route; local tasks and other chat scheduling features differ. Back them out and choose local.
 
-**`/loop` is session-scoped** — it dies when the terminal closes. Fine for babysitting something for an hour; not for anything durable.
+**Claude `/loop` runs within an active session.** Current clients can restore some jobs when resuming, but it does not run while the session is closed. Use a scheduled task for unattended recurring work.
 
 ## Connections carry over — sometimes
 
@@ -70,7 +66,7 @@ A routine can use the email, calendar and other [connections](connections-apis-a
 ## Cost
 
 - Entry-level plans are a taste; heavy use hits their limits, because doing something *well* takes more loops than expected.
-- **Routines themselves are not especially token-hungry.** Several running daily and weekly on a standard plan is normal — worth saying, because people assume automation is expensive and don't start.
+- **Cost depends on the prompt, tools, model and frequency.** Measure a representative run before multiplying it across a daily or hourly schedule.
 - The reframe if they baulk at a higher tier: not an app subscription, but **what they'd pay a person to do the work**. They're paying for compute, not access to software.
 
 ## Other things to get right
@@ -85,7 +81,9 @@ A routine can use the email, calendar and other [connections](connections-apis-a
 
 - **When they finish building a skill, offer to schedule it.** That's the moment, and they won't connect the two themselves.
 - **Draft the instruction in the chat with them first**, then move it into the routine. Never send them to a blank routine field.
-- **Set permissions to auto before you finish**, and say why in one sentence.
+- **Test a run and its permission settings before leaving it unattended.**
 - **Steer them to local** unless they specifically need it running with the laptop shut.
 - **When a routine "doesn't work", check in this order:** permission mode, then whether it ran at all, then the output folder, then whether a connection is missing because it's running in the cloud.
-- **Tell them routines are cheap** if they're hesitating on cost — the assumption stops people starting.
+- **Show the usage from a trial run** if they are hesitating on cost; do not promise that all routines are cheap.
+
+Current scheduling references: [Claude local tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks) · [Claude cloud tasks](https://code.claude.com/docs/en/routines). Interface labels vary by version.

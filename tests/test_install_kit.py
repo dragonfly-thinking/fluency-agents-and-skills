@@ -19,7 +19,7 @@ class InstallTests(unittest.TestCase):
         self.previous = {'files': {}, 'agent_registry': {}}
         for runtime, skills, agents, suffix in [('claude','.claude/skills','.claude/agents','.md'),('codex','.agents/skills','.codex/agents','.toml')]:
             self.put(self.root/skills/'proofread/SKILL.md', 'new skill\n')
-            for name in ['critical-friend','fact-checker','vault-librarian']:
+            for name in ['critical-reviewer','fact-checker','vault-librarian']:
                 role=name.replace('-','_')
                 value = f'name = "{role}"\ndescription = "new {name}"\n' if runtime=='codex' else f'---\nname: {name}\n---\n'
                 self.put(self.root/agents/(name+suffix), value)
@@ -116,7 +116,7 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(result['model'],'keep-me')
         self.assertFalse(result['sandbox_workspace_write']['network_access'])
         self.assertNotIn('writing_editor',result['agents'])
-        self.assertEqual(result['agents']['critical_friend']['description'],'new critical-friend')
+        self.assertEqual(result['agents']['critical_reviewer']['description'],'new critical-reviewer')
         self.assertEqual(result['agents']['custom']['description'],'mine')
         self.assertIn('# keep this comment',config.read_text())
         self.assertEqual(list((self.home/'.fluency/backups').rglob('config.toml'))[0].read_text(),text)
@@ -183,6 +183,103 @@ class InstallTests(unittest.TestCase):
                 self.run_install('codex')
                 self.assertEqual(path.read_text(),'old writing-editor\n')
                 self.assertEqual((self.home/'.codex/config.toml').read_text(),text)
+
+    def test_rename_archives_stock_worker_and_repoints_registry(self):
+        old=self.home/'.codex/agents/critical-friend.toml'
+        self.put(old,'old critical-friend\n')
+        self.put(self.home/'.codex/config.toml',self.registry('critical_friend'))
+        self.run_install('codex')
+        import tomllib
+        roles=tomllib.loads((self.home/'.codex/config.toml').read_text())['agents']
+        self.assertNotIn('critical_friend',roles)
+        self.assertEqual(roles['critical_reviewer']['config_file'],'agents/critical-reviewer.toml')
+        self.assertFalse(old.exists())
+        self.assertTrue((self.home/'.codex/agents/critical-reviewer.toml').is_file())
+        self.assertEqual(len(list((self.home/'.fluency/backups').rglob('critical-friend.toml'))),1)
+
+    def test_second_release_stock_is_recognised_without_install_manifest(self):
+        release={'files':dict(self.previous['files']), 'agent_registry':dict(self.previous['agent_registry'])}
+        path='.codex/agents/critical-friend.toml'
+        release['files'][path]=kit.blob(b'second release worker\n')
+        release['files']['.agents/skills/proofread/SKILL.md']=kit.blob(b'second release skill\n')
+        release['agent_registry']['critical_friend']={'description':'second release reviewer','config_file':'agents/critical-friend.toml'}
+        self.put(self.root/'scripts/previous-skills-first-kit.json',json.dumps(release))
+        self.put(self.home/path,'second release worker\n')
+        self.put(self.home/'.agents/skills/proofread/SKILL.md','second release skill\n')
+        self.put(self.home/'.codex/config.toml',self.registry('critical_friend').replace('old critical_friend','second release reviewer'))
+        self.run_install('codex')
+        self.assertFalse((self.home/path).exists())
+        self.assertEqual((self.home/'.agents/skills/proofread/SKILL.md').read_text(),'new skill\n')
+        self.assertIn('[agents.critical_reviewer]',(self.home/'.codex/config.toml').read_text())
+
+    def test_manifest_stock_renamed_worker_can_retire(self):
+        relative='.claude/agents/critical-friend.md'
+        data='stock installed by previous installer\n'
+        self.put(self.home/relative,data)
+        self.put(self.home/'.fluency/install-manifests/claude.json',json.dumps({relative:{'':kit.blob(data.encode())}}))
+        self.run_install()
+        self.assertFalse((self.home/relative).exists())
+        self.assertTrue((self.home/'.claude/agents/critical-reviewer.md').is_file())
+
+    def test_custom_new_reviewer_preserves_old_working_route(self):
+        for custom_registry in (False,True):
+            with self.subTest(custom_registry=custom_registry):
+                text=self.registry('critical_friend')
+                if custom_registry:
+                    text+='[agents.critical_reviewer]\ndescription = "personal"\nconfig_file = "agents/personal.toml"\n'
+                else:
+                    self.put(self.home/'.codex/agents/critical-reviewer.toml','name = "personal"\n')
+                self.put(self.home/'.codex/config.toml',text)
+                old=self.home/'.codex/agents/critical-friend.toml'
+                self.put(old,'old critical-friend\n')
+                self.run_install('codex')
+                self.assertEqual(old.read_text(),'old critical-friend\n')
+                self.assertEqual((self.home/'.codex/config.toml').read_text(),text)
+
+    def test_existing_new_stock_registry_is_not_duplicated(self):
+        definition=kit.registry_definition(self.root/'.codex','critical_reviewer')
+        text=self.registry('critical_friend')+'[agents.critical_reviewer]\ndescription = '+json.dumps(definition['description'])+'\nconfig_file = '+json.dumps(definition['config_file'])+'\n'
+        self.put(self.home/'.codex/config.toml',text)
+        self.put(self.home/'.codex/agents/critical-friend.toml','old critical-friend\n')
+        self.run_install('codex')
+        import tomllib
+        result=tomllib.loads((self.home/'.codex/config.toml').read_text())['agents']
+        self.assertEqual(list(result),['critical_reviewer'])
+
+    def test_custom_alias_preserves_renamed_worker(self):
+        text=self.registry('critical_friend')+'[agents.my_reviewer]\ndescription = "mine"\nconfig_file = "agents/critical-friend.toml"\n'
+        self.put(self.home/'.codex/config.toml',text)
+        path=self.home/'.codex/agents/critical-friend.toml'
+        self.put(path,'old critical-friend\n')
+        self.run_install('codex')
+        self.assertEqual(path.read_text(),'old critical-friend\n')
+        self.assertEqual((self.home/'.codex/config.toml').read_text(),text)
+
+    def test_indented_unrelated_table_survives_retirement_and_rename(self):
+        import tomllib
+        for role in ('writing_editor','critical_friend'):
+            with self.subTest(role=role):
+                text=self.registry(role)+'\n  [custom_settings]\nkeep_me = 42\n'
+                self.put(self.home/'.codex/config.toml',text)
+                self.run_install('codex')
+                after=(self.home/'.codex/config.toml').read_text()
+                self.assertEqual(tomllib.loads(after)['custom_settings'],{'keep_me':42})
+                self.assertIn('  [custom_settings]\nkeep_me = 42\n',after)
+
+    def test_headers_inside_multiline_strings_cannot_change_unrelated_values(self):
+        for quote in (chr(34)*3, chr(39)*3):
+            with self.subTest(quote=quote):
+                text='note = '+quote+'\n[agents.writing_editor]\nthis is a personal example\n[keep_this_marker]\n'+quote+'\n'+self.registry('writing_editor')
+                config=self.home/'.codex/config.toml'
+                self.put(config,text)
+                worker=self.home/'.codex/agents/writing-editor.toml'
+                self.put(worker,'old writing-editor\n')
+                with self.assertRaisesRegex(ValueError,'no files changed'):
+                    self.run_install('codex')
+                self.assertEqual(config.read_text(),text)
+                self.assertEqual(worker.read_text(),'old writing-editor\n')
+                self.assertFalse((self.home/'.agents').exists())
+                self.assertFalse((self.home/'.fluency').exists())
 
     def test_invalid_registry_fails_before_any_install(self):
         self.put(self.home/'.codex/config.toml','not valid toml')

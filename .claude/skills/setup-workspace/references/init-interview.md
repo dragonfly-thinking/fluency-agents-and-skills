@@ -1,6 +1,6 @@
 # Init Interview — full setup of a new workspace
 
-This is the canonical interview that produces a fresh agentic workspace for the user. Follow it exactly. **The parent skill (`setup-workspace`) routes here when no workspace is detected anywhere — global or project scope.**
+This is the setup method for a fresh agentic workspace. **The parent skill (`setup-workspace`) routes here for first setup or an explicitly requested reset.** Reuse supplied answers and adapt the questions to what is missing.
 
 ---
 
@@ -15,7 +15,7 @@ AGENTS.md or CLAUDE.md             (router file — output ONLY ONE, based on th
 context/bio.md                     (who they are — background, role, audiences)
 context/work.md                    (what they do — recurring work + working style)
 context/company.md                 (only if they work for an organisation — what it does, who it serves)
-projects/<project-name>/index.md   (only if they have a current project worth scoping — one file per project)
+projects/                         (a place for future project folders)
 ```
 
 **Which router filename to use:**
@@ -62,7 +62,7 @@ Stop asking. Now **create the files yourself** — you have file-writing tools, 
 **First, settle two things:**
 
 - **Router filename** — `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex. If you're unsure which runtime you're in, ask.
-- **Where the workspace goes** — default to the current working directory (the folder the user opened). Tell them they can instead keep it at `~/.claude/` (Claude) or `~/.codex/` (Codex) so it loads in *every* session, and offer to put it there if they'd prefer.
+- **Where the workspace goes** — use the location already requested; otherwise default to the current working directory and state it. For a global setup, check the active runtime's supported location rather than assuming a local folder will load in a hosted app. Resolve context links relative to the router location.
 
 **Then write each file** with your file tools:
 
@@ -70,7 +70,7 @@ Stop asking. Now **create the files yourself** — you have file-writing tools, 
 - `context/bio.md`
 - `context/work.md`
 - `context/company.md` — only if they work for an organisation
-- `projects/<project-name>/index.md` — only if they named a current project (kebab-case, e.g. `mobile-app-relaunch`)
+- `projects/` — create the directory if the user wants local project tracking. Leave project scaffolding to `new-project`; if that is also requested, pass it the answers already gathered.
 
 After writing, **tell the user exactly which files you created and where** (full paths), in plain language. Nothing for them to paste.
 
@@ -99,9 +99,9 @@ Detail lives in `context/` (about me) and `projects/` (about what I'm working on
 **About my company**
 - `context/company.md` — [company name]: what we do, who we serve
 
-[IF a project was produced:]
+[IF projects/ was created:]
 **Projects**
-- `projects/<project-name>/` — [one-line description]
+- `projects/` — tracked work; each project has its own overview, plan and progress notes.
 
 ## Always remember
 
@@ -125,7 +125,7 @@ Adapt the wording, but keep this behaviour in by default.]
 
 ### context/bio.md
 
-Who the user is, longer form (150-250 words). Their role, organisation, audiences they serve, how they sit in their field. Use their own voice sentences verbatim.
+Who the user is: their role, organisation and audiences, using only supplied facts. Use their own voice sentences verbatim where available. Keep it as short as the evidence warrants; do not pad to a word target.
 
 ### context/work.md
 
@@ -135,18 +135,11 @@ Who the user is, longer form (150-250 words). Their role, organisation, audience
 
 **Only include if the user works for an organisation.**
 
-~150-250 words on what the company does, who it serves, how engagements are structured. Use info they gave you or extracted from their materials. Don't invent details — if you don't know something, mark it for them to fill in with `<TODO: ...>`.
+A concise account of what the company does, who it serves and how engagements are structured. Use info they gave you or extracted from their materials. Don't invent details — if you don't know something, mark it for them to fill in with `<TODO: ...>`.
 
-### projects/<project-name>/index.md
+### projects/
 
-**Only include if the user named a current project worth scoping.**
-
-Sections:
-- **What it is** (1-2 sentences)
-- **Status** (where we are right now)
-- **Key people / stakeholders** (if mentioned, otherwise omit)
-- **Current focus**
-- **How I want agents to help here** (project-specific guidance, if any)
+Do not create an alternative project template here. When project setup is requested, use `new-project` to create the overview, plan and progress files, reusing any goal and status already supplied.
 
 ---
 
@@ -162,7 +155,7 @@ Not *"does this look right?"* — the negative frame surfaces real objections.
 
 Make one round of edits based on the user's answer, then **apply them to the files in place** — re-write the affected files yourself. Don't hand the user a corrected block to paste.
 
-When done, confirm what's now on disk: the router (`CLAUDE.md` / `AGENTS.md`) at the chosen location, with `context/` and `projects/` as subfolders beside it. Tell them it loads automatically next session — nothing for them to wire up.
+When done, confirm what's now on disk: the router (`CLAUDE.md` / `AGENTS.md`) at the chosen location, with `context/` and `projects/` as subfolders beside it. Explain which router the active runtime is expected to load. Confirm discovery in a fresh session before claiming it was tested; hosted apps may use a different installation route.
 
 ---
 

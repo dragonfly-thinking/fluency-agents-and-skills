@@ -1,6 +1,6 @@
 # Design Philosophy — Worked Examples
 
-Read these when you need a model for writing the philosophy `.md` in step 1. They are **condensed**; the real philosophy you write should be 4–6 substantial paragraphs. Each shows a movement name, its one-line philosophy, and how it translates into visual expression.
+Read these when examples of a visual direction would help. Use a short rationale or fuller philosophy according to the brief; no separate manifesto is required. Each shows a movement name, its central idea, and how it can translate into visual expression.
 
 **"Concrete Poetry"**
 Philosophy: Communication through monumental form and bold geometry.

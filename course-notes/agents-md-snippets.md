@@ -179,7 +179,7 @@ Ask your agent to "save this to my workspace" and it will often tuck it into the
 - Don't re-convert a file that already has an up-to-date Markdown twin.
 ```
 
-The skill uses **[anydoc](https://github.com/firecrawl/anydoc)** — free, open source, and it runs on your own machine, so nothing is uploaded anywhere. See [`../guides/file-conversion.md`](../guides/file-conversion.md) for the detail, including the browser version that needs nothing installed.
+The skill starts with **[anydoc](https://github.com/firecrawl/anydoc)** for local conversion. That step does not upload the document; hosted OCR, API fallbacks and reading the result into a cloud model are separate routes with different data flows and costs. See [`../guides/file-conversion.md`](../guides/file-conversion.md) for the detail, including the browser version that needs nothing installed.
 
 ## 9 · Properties, and an index for busy folders
 

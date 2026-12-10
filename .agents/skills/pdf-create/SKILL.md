@@ -37,7 +37,7 @@ Designed to look like a document someone produced deliberately, not a raw markdo
 
 ---
 
-## How it renders (no install required)
+## Choose an available rendering route
 
 Use an available document/PDF-generation tool when it can preserve the required design and evidence. Otherwise use the HTML-to-browser pipeline below. Avoid a new heavy install merely to satisfy an old recipe; ask before adding dependencies.
 
@@ -47,11 +47,12 @@ The pipeline is:
 2. Render that HTML to PDF using a browser that's almost certainly already installed:
    - **macOS:** `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` (or Microsoft Edge / Chromium at the equivalent path) — quote the path, it contains a space
    - **Windows / Linux:** the `chrome` / `msedge` / `chromium` binary on PATH
-   - Command (Chrome prints its own footer, which includes page numbers):
-     `"<browser>" --headless --disable-gpu --print-to-pdf="out.pdf" "in.html"`
-3. If no Chromium-family browser is found, **do not install anything.** Save the styled HTML and tell the user: *"Open this file in your browser and press Cmd/Ctrl+P → Save as PDF."* That's the zero-dependency fallback.
+   - Command (use an absolute file URL for the input):
+     `"<browser>" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf="/absolute/path/out.pdf" "file:///absolute/path/in.html"`
+   - Use the template's CSS page counter, then verify it rendered. If it did not, remove that counter and deliberately use the browser footer, checking that the date and local file path are appropriate to share.
+3. If no suitable PDF tool or Chromium-family browser is available, do not install one by default. Save the styled HTML and explain the remaining manual step: *"Open this file in your browser and press Cmd/Ctrl+P → Save as PDF."* State that the requested PDF has not yet been produced; do not present the HTML fallback as a completed PDF.
 
-Embedded images and working links render natively. **Page numbers** come from the footer: the command above keeps Chrome's default footer (page numbers plus a date and the file path). For a cleaner, branded footer, add `--no-pdf-header-footer` and put a CSS `@page` page-counter in the HTML — but headless Chrome renders `@page` margin-box counters inconsistently, so open the result and confirm the numbers actually appear before sending.
+Embedded images and links still require inspection in the PDF. Use one footer mechanism, not both: the template includes a CSS page counter, while browser headers/footers can add another page number plus a date and local file path. Rendering support varies, so verify the chosen footer before handing over the file.
 
 ---
 
@@ -62,7 +63,7 @@ Embedded images and working links render natively. **Page numbers** come from th
 | A markdown file | Convert directly |
 | A markdown string (pasted in) | Save + convert |
 | A vault note | Pull from your vault, convert |
-| A folder of markdown | Combine into one PDF in file-name order |
+| A folder of markdown | Use an explicit order or project index; otherwise state filename order |
 | HTML | Convert (treats it like rich source) |
 
 ---
@@ -93,7 +94,7 @@ If you have a saved brand (set up via the **Slides** skill or in `tools.md`), th
 - **Quote the browser path.** The macOS binary lives at a path with a space (`/Applications/Google Chrome.app/...`); unquoted, the command silently fails to launch.
 - **Make image paths absolute, or embed them.** Relative `src` paths (`![](images/logo.png)`) often don't resolve when Chrome loads the HTML, so images come out blank. Convert them to absolute file paths, or inline them as `data:` URIs, before rendering.
 - **Exit code 0 does not prove the document works.** Open the PDF, inspect all pages for clipping, missing images and blank pages, and check important names, dates, amounts and links against the source. A plausible file size is a diagnostic only. If you cannot inspect a rendered page, report that limit.
-- **Page numbers depend on the footer choice** (see "How it renders"). With `--no-pdf-header-footer` they appear only if the CSS `@page` counter rendered — unreliable in headless Chrome. Verify before sending.
+- **Page numbers depend on the footer choice** (see "How it renders"). Verify the chosen counter appears exactly once and no unintended date or local path is exposed.
 - **No Chromium-family browser? Don't install one.** Fall back to "open in browser → Cmd/Ctrl+P → Save as PDF." Heavy installs (LaTeX, weasyprint, wkhtmltopdf) fail for non-technical users.
 
 ---
@@ -106,7 +107,7 @@ If you have a saved brand (set up via the **Slides** skill or in `tools.md`), th
 "Convert vault/proposals/acme-q3-scope.md to PDF"
 ```
 
-Result: `acme-q3-scope.pdf` in the same folder. Two-column-ready, page numbers, cover page if the doc is over 4 pages.
+Result: `acme-q3-scope.pdf` in the agreed output folder, with page numbers. Add a cover only if requested; preserve the supplied content and reading order.
 
 ### Branded proposal
 
@@ -122,7 +123,7 @@ The skill applies the saved brand (blue accent, the right font pairing, logo on 
 "PDF the whole project-notes/ folder"
 ```
 
-Combines all the markdown files in `project-notes/` (in filename order) into one PDF with a TOC. Useful for handing someone a quarter's worth of reviews.
+Combines the agreed markdown files in `project-notes/` into one PDF, using their index or explicit order where available and filename order otherwise. Include a TOC when requested or useful for the length.
 
 ---
 

@@ -2,13 +2,13 @@
 name: new-project
 description: >-
   Interviews the user to find and shape their next project, then scaffolds it as a
-  properly-tracked piece of work. Kicks off the interview the moment it's invoked —
-  opening with "what would you like to work on?" — and guides the user from there:
+  properly-tracked piece of work. Uses the goal and constraints already supplied,
+  asking what they want to work on only when that is missing, then guides them:
   offering example project types or scanning the workspace for candidates if they
   want ideas, then shaping the goal, constraints, and scope. Scaffolds the chosen
   project — its own folder under projects/ with overview.md, plan.md, and
   progress.md, plus a one-line entry in the router file (CLAUDE.md / AGENTS.md) —
-  writing files only once the user approves. Use when the user invokes /new-project
+  writing files within the user's authorised scope. Use when the user invokes /new-project
   (with or without any other text), says "start a new project", "set this up as a
   project", "set up my work on Y properly", or "I don't know what to work on next".
 version: 2.1.0
@@ -21,10 +21,7 @@ small, self-tracking structure that an agent — or the user, next week — can 
 The interview meets them wherever they are — a fully-formed plan, half an idea, or
 nothing yet — and guides them through fleshing out the workspace for it.
 
-**The moment this skill is invoked, start the interview (Step 2).** Don't wait for further
-instruction, don't list the workspace contents, don't ask "what would you like me to do?"
-— ask the first interview question. If the invocation already carries an idea
-("/new-project for my Q3 report"), skip the exploration and go straight to shaping it.
+Start the work on invocation. Use the supplied goal, constraints and preferred structure first; ask only for missing information that affects the scaffold. A bare `/new-project` starts Step 2. An invocation with an idea skips exploration and goes straight to shaping it.
 
 **Where this sits:** `setup-workspace` routes here once a workspace exists and the user wants
 to scope new work. This skill owns *project scaffolding*; it does not create the workspace
@@ -38,8 +35,8 @@ itself — that's `setup-workspace`. Keep the boundary so the two never re-imple
 
 ## The principle (this is what the skill is really teaching)
 
-1. **You stay the director.** Propose the structure and get a nod *before* writing files —
-   plan first, act second.
+1. **You stay the director.** Show the concrete structure and resolve any unapproved choices
+   before writing. Do not ask again for a structure the user has already authorised.
 2. **Every file earns its place.** Start with three. Don't bury the work under ceremony.
 3. **The work tracks itself.** A running log means any new session can pick up exactly
    where the last one left off.
@@ -66,6 +63,8 @@ router — **not** wherever the terminal happens to be sitting. Use `ls` / `Read
 never guess. Do this quietly — the user doesn't need a narration of the folder hunt.
 
 - **Has a router + `projects/`** → use it. Note which router file(s) are present (Step 6).
+- **Has a router but no `projects/`** → propose creating the directory beside that router.
+- **Has several candidate roots** → use the root named by the user, then the relevant project root; clarify only if the destination remains ambiguous.
 - **No workspace at all** (no router file, no `projects/`) → say so and suggest running
   **`setup-workspace`** first, so this skill has somewhere to put the project. If the user
   would rather just start, create a `projects/` folder in the current directory and carry
@@ -98,8 +97,8 @@ mushy answers, and mushy answers make mushy projects.
 1. **What's the project — and why does it matter?** Capture a name (suggest a kebab-case
    slug, e.g. `q3-launch`), a one- or two-sentence description, and the reason it's worth
    doing. The "why" usually falls out of the description — don't make it a separate
-   interrogation. If they don't volunteer one, infer a light why for `overview.md` rather
-   than leaving it blank.
+   interrogation. If the reason is unknown, leave a clearly marked question or omission; do
+   not present an inferred motive as the user's own.
 2. **What does "done" look like for this phase?** If the goal is huge, ask what the *first
    phase's* done looks like — keep it shippable.
 3. **Any hard constraints?** Time, money, must-uses, must-not-dos.
@@ -112,7 +111,7 @@ here; or *push on and scaffold what we have*.
 
 ## Step 4 — Propose the structure, then wait
 
-Before writing a single file, show the plan and get approval. Frame it negatively —
+Show the concrete structure before writing. If the user has already requested that structure, proceed within that scope; otherwise obtain approval. Frame the question negatively —
 *"anything wrong with that?"*, not *"look good?"* — because negative framing surfaces real
 objections instead of a reflexive yes:
 
@@ -181,10 +180,8 @@ after it.
 
 - **Start the interview on invocation.** A bare `/new-project` (or the skill text pasted
   with no instruction) means *begin Step 2 now* — don't list files or wait for more input.
-- **Let Step 2 do its job.** Even when the goal seems obvious, the one warm opening
-  question costs nothing and often reshapes the project. Don't skip straight to file
-  creation.
-- **Don't write files before the user approves the structure** (Step 4). Plan first.
+- **Reuse supplied answers.** A clear goal and scaffold request does not need the opening interview again.
+- **Keep the scaffold within the authorised structure** (Step 4). Resolve consequential ambiguity before writing.
 - **Find the workspace root; don't scaffold into the current directory by reflex.** A
   project created next to the wrong folder is invisible to the router and the next
   session.
@@ -192,8 +189,7 @@ after it.
   the shape already in `projects/`.
 - **Don't overwrite an existing project.** If `projects/<slug>/` already exists, stop and
   ask (rename, or resume the existing one) — never clobber it.
-- **Don't batch the interview.** If you're asking ten questions at once, you've turned
-  a conversation into a form — keep it to a few at a time.
+- **Keep the interview light.** Ask missing questions one at a time; do not ask again for information already supplied.
 - **Don't invent answers.** Missing info gets a `<TODO: ...>` marker or a follow-up
   question, never a confident guess.
 - **Don't pre-bloat.** Three populated files beat seven empty ones. The extras are opt-in.

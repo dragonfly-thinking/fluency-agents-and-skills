@@ -1,5 +1,5 @@
 ---
-name: critical-friend
+name: critical-reviewer
 description: "Use only for a fresh, separately scoped reasoning review of a substantial argument or an explicitly independent critical review. Routine counterarguments use critical-review in the main conversation."
 skills:
   - critical-review

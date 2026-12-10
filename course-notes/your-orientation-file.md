@@ -10,14 +10,14 @@
 
 A plain markdown file — no code, no configuration syntax — that gets **loaded at the start of every session**. It's the difference between arriving briefed and arriving a blank slate.
 
-- `AGENTS.md` is the emerging cross-tool standard ([agents.md](https://agents.md)); `CLAUDE.md` is what Anthropic's tools look for. **Functionally identical.** Don't let a user get stuck on the distinction.
-- **Recommend one file, satisfied twice**: a real `AGENTS.md` holding everything, plus a one-line `CLAUDE.md` that imports it:
+- `AGENTS.md` is the emerging cross-tool standard ([agents.md](https://agents.md)); `CLAUDE.md` is what Anthropic's tools look for. They serve a similar purpose; discovery and import rules differ by runtime.
+- **For a project used in both tools**, one option is a real `AGENTS.md` holding shared instructions, plus a sibling `CLAUDE.md` that imports it:
 
   ```markdown
   @AGENTS.md
   ```
 
-  ⚠️ **This line is load-bearing, and its absence fails silently.** A tool looking only for `CLAUDE.md` finds nothing, produces **no error**, and simply behaves as though the file was never written. **If a user reports that you're ignoring everything they told you, check this before anything else** — it is the most common cause and the least visible.
+  This example assumes both files are in the same folder. Global files live in different locations; adjust the import path and preserve existing instructions. For a single-runtime workspace, the `setup-workspace` interview creates the appropriate router. Verify discovery before claiming the instructions loaded.
 - Frame it as onboarding a new colleague: who they are, how they work, their conventions, and — crucially — **where to find more information**.
 
 ## Build it by interview — never let them start from a blank page
@@ -56,9 +56,9 @@ Three reasons to prune, in the order they'll bite:
 
 ## Separate profile, linked not embedded
 
-The interview usually produces two files: the orientation file *and* a `USER.md` profile — who they are, how they work, what they care about.
+The kit's interview produces a short orientation file plus `context/bio.md`, `context/work.md`, and, when relevant, `context/company.md`. An existing `USER.md` profile can serve the same purpose; preserve the user's established structure.
 
-**Link, don't embed.** The orientation file loads on *every* message and must stay lean; the profile is read only when a task needs it. The link in the always-loaded file guarantees you know the profile exists, at no standing context cost. `USER.md` is also portable — it describes *them*, not their setup, so it moves to any tool. Worth mentioning; people like knowing they aren't locked in.
+**Link, don't embed.** Keep the orientation file lean and point to profile files by path. The agent can read those files when relevant rather than carrying all their contents as standing instructions. Plain Markdown profiles are portable between tools, though each tool still needs a working route to discover them.
 
 ## Wearing several hats
 
@@ -83,14 +83,14 @@ Be honest: this is **improvement, not resolution**. Long-form writing in someone
 - **Too much information** — the biggest one, and it feels like effort while it's happening.
 - **Empty filler** — "do a good job", "be accurate". You're already trying to.
 - **Stale information.** You have no memory of "before", so an outdated detail is simply wrong information: old company name, superseded style, a finished project.
-- **Secrets.** Never let a password, API key or token go into a file. If they paste one, tell them where it should live instead.
+- **Secrets.** Keep passwords, API keys and tokens out of orientation files, notes and tracked files. Use the credential store or protected configuration specified by the relevant setup guide.
 - **Bare prohibitions.** A "never" on its own leaves you stuck the moment you hit that situation. Pair it with what to do instead — *"don't X; do Y"* or *"don't X; stop and ask me."* Rewrite theirs when you see it.
 
 ## Checking it actually works
 
 Most people paste something in and never check. Offer the check:
 
-- **Did it load?** In Claude Code, `/context` shows what's taking up the session's memory, including the orientation file. Not listed means not loaded, and nothing else matters. In Codex, `/status`.
+- **Did it load?** Use the runtime's instruction diagnostics and inspect the applicable file paths. Claude Code offers `/memory` and `/context`; Codex `/status` helps identify the active project and permissions. Do not treat a status screen alone as proof that every instruction file loaded; test a distinctive harmless instruction in a fresh session.
 - **Loaded but ignored?** Their instinct will be to add emphasis. Usually the file is **too long** and the rule is lost. Prune first, then look again.
 - **Still ignored after pruning?** Mark that *one* line `IMPORTANT`. It works because it's rare — don't let them mark five.
 

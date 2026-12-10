@@ -21,7 +21,7 @@ Workers may use the same or a different model. A separate context can reduce car
 
 | Worker | Method | When to use |
 |---|---|---|
-| `critical-friend` (`critical_friend` in Codex) | `critical-review` reasoning lens | Fresh review of an argument or plan |
+| `critical-reviewer` (`critical_reviewer` in Codex) | `critical-review` reasoning lens | Fresh review of an argument or plan |
 | `fact-checker` (`fact_checker`) | `fact-check` | Substantial or explicitly independent factual audit |
 | `vault-librarian` (`vault_librarian`) | `find-notes` | Broad discovery across many candidate files |
 
@@ -39,7 +39,7 @@ Keep findings in the main project record when useful. Read-only search/review wo
 
 Run `proofread` on a short draft and show that the skill supplies the editing method directly. Then use `verify-work` on a substantial finished deliverable: the skill organises fresh workers to check requirements. Explain why that second task benefits from separation.
 
-For a critical-friend exercise, compare a same-context review with a source-only review. Compare the quality of the findings; do not assume more objections means a better review. Preserve the user's judgement.
+For a critical-reviewer exercise, compare a same-context review with a source-only review. Compare the quality of the findings; do not assume more objections means a better review. Preserve the user's judgement.
 
 ## Sources and maintenance
 

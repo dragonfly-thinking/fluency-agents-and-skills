@@ -9,7 +9,7 @@ Use `.agents/skills/` for the 19 portable skills and `.codex/agents/` for three 
 | Editing | `proofread` | General reviewer only for a requested fresh pass or independent batch |
 | Planning | `project-plan` | General worker for a bounded alternative/dependency analysis |
 | Web research | `web-research`, `research-brief` | General research workers for substantial independent strands |
-| Argument review | `critical-review` | `critical_friend` for a fresh reasoning review |
+| Argument review | `critical-review` | `critical_reviewer` for a fresh reasoning review |
 | Claim verification | `fact-check` | `fact_checker` for a substantial or independent audit |
 | File discovery | `find-notes` | `vault_librarian` for broad exploration |
 | Delivery verification | `verify-work` | General reviewers for completeness/fitness; fact_checker for factual correctness |
@@ -18,7 +18,7 @@ Workers load the skill method instead of duplicating it in their TOMLs. Pass sou
 
 ## Installation and migration
 
-Follow the root [install playbook](../AGENTS.md). The installer copies complete directories, preserves customisations and archives recognised retired workers. Writing Editor now lives in `proofread`, Project Planner in `project-plan`, and Web Searcher in `web-research`.
+Follow the root [install playbook](../AGENTS.md). The installer copies complete directories, preserves customisations and archives recognised retired workers. Critical Friend is renamed `critical_reviewer` (file `critical-reviewer.toml`); the `critical-review` skill keeps its name. Writing Editor now lives in `proofread`, Project Planner in `project-plan`, and Web Searcher in `web-research`.
 
 Current local clients discover `.agents/skills/` or `~/.agents/skills/` and named TOMLs under `.codex/agents/` or `~/.codex/agents/`. Verify the installed client. If it requires `[agents.*].config_file` registrations, merge missing entries from [config.toml](config.toml) after backing up the user's config. Do not copy it wholesale or change permissions. Parent-session permissions apply; an instruction to avoid edits is not a separate enforced sandbox.
 

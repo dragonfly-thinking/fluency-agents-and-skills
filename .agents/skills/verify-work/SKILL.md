@@ -43,11 +43,12 @@ If no clear requirements exist, the skill asks the user one question — *"what 
 you ask for, in your own words?"* — rather than inventing a standard.
 
 Write the requirements out as a **numbered checklist** before reviewing anything.
+Distinguish explicit requirements from reasonable implications; do not add new scope.
 That checklist is the contract the reviewers verify against.
 
 ### Step 2 — Send in the adversarial reviewers
 
-Spin up **one to three fresh sub-agents** depending on the size of the work. Use source-only contexts, not forks that inherit the drafting conversation. If the runtime cannot provide a separate context, say that independence was not tested; a same-context pass may still find defects. Use a general reviewer for completeness/fitness; do not force those jobs into the reasoning-only critical-friend role. If already a delegated verifier, perform your assigned check directly rather than spawning more reviewers. Each reviewer gets: the requirements checklist, the finished work (or paths to it), and an
+Spin up **one to three fresh sub-agents** depending on the size of the work. Use source-only contexts, not forks that inherit the drafting conversation. If the runtime cannot provide a separate context, say that independence was not tested; a same-context pass may still find defects. Use a general reviewer for completeness/fitness; do not force those jobs into the reasoning-only critical-reviewer role. If already a delegated verifier, perform your assigned check directly rather than spawning more reviewers. Each reviewer gets: the requirements checklist, the finished work (or paths to it), and an
 explicitly adversarial brief:
 
 > *"You did not produce this work and you should assume it has problems. For each
@@ -76,12 +77,12 @@ Report back as a table — one row per requirement:
 | 3 | Under two pages        | ❌ Not met   | Output is 4 pages                      |
 ```
 
-Three verdicts only: **Met** (with where the evidence is), **Partial / Not met**
+Use four verdicts: **Met** (with where the evidence is), **Partial**, **Not met**
 (with the concrete gap), or **Can't verify** (say what would be needed to check —
 never round "couldn't check" up to "fine").
 
-End with a one-line overall call: *safe to use as-is*, *usable after these fixes*,
-or *needs a redo* — and offer to fix the gaps.
+End with a one-line overall call: *meets the checked requirements*, *usable after these fixes*,
+or *needs a redo*. State any unchecked requirements. Make corrections already authorised by the user; otherwise offer to fix the gaps.
 
 ---
 
@@ -89,8 +90,8 @@ or *needs a redo* — and offer to fix the gaps.
 
 - **Evidence, not vibes.** A reviewer saying "looks good" is worthless. Every
   verdict points at something checkable — a file, a line, a count.
-- **The gaps hide in the middle.** Agents rarely botch the first or last item in a
-  list; they drop item 7 of 12. Completeness reviewers should count.
+- **Count the whole set.** Check every requested item, including the middle of a
+  long list. Do not infer completeness from a few good examples.
 - **Don't gold-plate.** The standard is the *requirements*, not perfection. If the
   work meets the brief, say so and stop — a verifier that always finds something
   trains you to ignore it.
@@ -104,7 +105,7 @@ or *needs a redo* — and offer to fix the gaps.
 
 ## Pairs well with
 
-- **critical-review** skill (with an optional critical-friend worker) — for pressure-testing the
+- **critical-review** skill (with an optional critical-reviewer worker) — for pressure-testing the
   *argument* in a piece of work, not just its compliance with the brief
 - **fact-check** skill (with an optional fact-checker worker) — the correctness lens for
   factual/statistical claims

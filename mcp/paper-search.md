@@ -52,11 +52,13 @@ Searching, reading abstracts, and the direct per-source downloads
 one convenience function that chains through fallbacks. Worth it if you're on an
 institutional machine.
 
-> **On Codex there is no equivalent enforcement.** Codex has no per-tool deny
-> rules, so the only lever is instruction: tell your agent, in your `AGENTS.md`,
-> never to call `download_scihub` and to pass `use_scihub=False` if it uses
-> `download_with_fallback`. That's a request, not a block — if that isn't good
-> enough for your setting, don't install this server on the Codex side.
+**On current Codex clients, disable those tools in the server configuration.** Merge this key into the existing `[mcp_servers.paper-search]` table; do not create a duplicate table or replace the existing command/arguments:
+
+```toml
+disabled_tools = ["download_scihub", "download_with_fallback"]
+```
+
+This uses Codex's supported [MCP tool deny list](https://learn.chatgpt.com/docs/config-file/config-reference). Preserve any tools already disabled. Restart/reload as required, inspect the exposed tools, and confirm both are unavailable. If the installed client lacks this setting, do not promise enforcement; use a supported client or omit this server where blocking is required.
 
 ---
 
@@ -162,10 +164,7 @@ session. Have the user fully **quit and reopen** Claude Code / Codex.
 > *"Using Paper Search, find me three arXiv papers from the last two months on
 > [their niche topic]. Give me the arXiv ID and URL for each."*
 
-IDs and URLs can only come from the tool. A fluent answer with no IDs means the
-agent answered from memory — the server isn't connected. A general question like
-"find papers on large language models" can't tell the difference, because the
-model can answer that unaided.
+Inspect the actual successful Paper Search tool call and its returned records, then open the cited papers. IDs and URLs alone do not prove the connection: they can be found elsewhere or invented. A missing ID is a reporting gap, not by itself proof that the server is disconnected.
 
 ---
 

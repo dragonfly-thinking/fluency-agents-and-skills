@@ -17,19 +17,11 @@ The publish script reads the API key from these sources (first match wins):
 2. `$HERENOW_API_KEY` environment variable
 3. `~/.herenow/credentials` file (recommended for agents)
 
-To store a key, write it to the credentials file:
-
-```bash
-mkdir -p ~/.herenow && echo "{API_KEY}" > ~/.herenow/credentials && chmod 600 ~/.herenow/credentials
-```
-
-**After receiving an API key, save it immediately — run the command above yourself.**
-Do not ask the user to run it manually. Avoid passing the key via `--api-key` in
-interactive sessions; the credentials file is the preferred storage method.
+Prefer the runtime's secret store when it can supply `HERENOW_API_KEY` to the helper. If using `~/.herenow/credentials`, create the directory with mode `700` and write the file with mode `600` from the outset, using a tool that does not expose the key in arguments or output. Keep credentials outside source control. Do not interpolate returned secrets into shell code or ask the user to execute a secret-bearing command.
 
 ## Getting an API key
 
-To upgrade from anonymous (24h) to permanent sites:
+To authenticate for account-managed Sites, use the current documented sign-in flow. Authentication alone does not establish the resulting Site's lifetime; check its publish receipt.
 
 1. Ask the user for their email address.
 2. Request a one-time sign-in code:
@@ -49,11 +41,7 @@ curl -sS https://here.now/api/auth/agent/verify-code \
   -d '{"email":"user@example.com","code":"ABCD-2345"}'
 ```
 
-5. Save the returned `apiKey` yourself (do not ask the user to do this):
-
-```bash
-mkdir -p ~/.herenow && echo "{API_KEY}" > ~/.herenow/credentials && chmod 600 ~/.herenow/credentials
-```
+5. Save the returned `apiKey` using the secret-storage method above. Do not print it in the response or logs.
 
 ## State file
 

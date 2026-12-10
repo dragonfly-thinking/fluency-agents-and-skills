@@ -37,31 +37,9 @@ under Claude Code and Codex (it's just a command; no per-runtime setup).
 
 **You are an AI agent installing this — steps, verifying each:**
 
-1. **Node.js — and it must be v24 or newer.** Check `node --version`.
-
-   ⚠️ **This is a silent trap, not a nice-to-have.** `agent-browser` declares `node >= 24`, and
-   npm does **not** error when you're below it — it quietly installs the last release that
-   *did* support your version instead, with no message. Symptoms look like missing commands or unexplained failures, and
-   `--help` will never reveal the cause. If a user is on Node 22 or below, upgrade before
-   installing anything else.
-
-   To install: macOS `brew install node@24` (**not** `brew install node` — that formula tracks the
-   Current release, not the LTS); Windows `winget install OpenJS.NodeJS.LTS`; or
-   [nodejs.org](https://nodejs.org). If they're on a pre-2017 Mac stuck on macOS 11/12, Node 24
-   won't run at all — say so plainly; `browser-agent` isn't available to them.
-2. **The CLI** — `npm install -g agent-browser`, then check `agent-browser --version`.
-3. **The browser engine** — run `agent-browser install` (~160 MB, one-time).
-
-   ⚠️ **If later commands fail with *"Executable doesn't exist… chromium-XXXX"***,
-   the browser build and the tool disagree about versions. Try, in order:
-   1. `agent-browser install` again — it's usually enough on current versions.
-   2. `npx playwright install chromium`.
-   3. Only if the error names a specific Playwright version, pin to it:
-      `npx playwright@<that version> install chromium`.
-
-   *(Don't bother hunting for a pinned Playwright version in `npm ls -g
-   agent-browser` — current releases declare no dependencies, so there's nothing
-   listed there to match against.)*
+1. **Check what is already available.** Use an existing permitted browser integration when it can do the task. For this CLI, follow the [current installation instructions](https://agent-browser.dev/installation) for the user's OS.
+2. **Install one supported distribution.** With npm, check `node --version` and `npm view agent-browser engines` first, then use `npm install -g agent-browser`. On macOS, `brew install agent-browser` is an alternative. Do not assume a successful install proves Node compatibility: npm engine requirements can be advisory and produce warnings ([npm documentation](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#engines)). Check `agent-browser --version`.
+3. **Install its browser:** run `agent-browser install`. Current releases download Chrome for Testing. If launch fails, inspect the installed version and its error, rerun that install command, and follow its documentation. Do not install an arbitrary Playwright browser to repair a different engine.
 4. **Verify end-to-end** (a visible browser window should open):
    ```bash
    agent-browser open --headed https://example.com
@@ -103,7 +81,7 @@ Two rules the whole thing hinges on:
 
 | Symptom | Fix |
 |---|---|
-| `Executable doesn't exist… chromium-XXXX` | Step 3's pinned-Playwright fix |
+| Browser executable missing | Check the installed tool/version, rerun `agent-browser install`, and follow its engine-specific error |
 | `Unsupported token "@e1"` | You skipped `snapshot` — snapshot first, then act |
 | Element not found after clicking around | Refs went stale — re-snapshot |
 | A login wall | Stop and ask the user — don't have the agent handle credentials, and don't use `agent-browser auth save` (see the safety rules). Log in yourself in the agent's browser window, then let it continue |
@@ -114,7 +92,4 @@ Two rules the whole thing hinges on:
 sensitivity (banking, patient records), and anything a site's terms forbid
 automating. When in doubt, drive; let the agent navigate.
 
-*Re-verified 2026-09-01: `agent-browser` is now **0.35.2** and still declares
-`engines: node >= 24`, so the Node requirement above is current. It's a
-fast-moving tool — if a command here doesn't exist, check `agent-browser --help`
-before assuming something is broken.*
+*Installation routes checked against the [official guide](https://agent-browser.dev/installation) on 2026-12-10. Verify the installed version and run the end-to-end check; no browser session is certified merely by these instructions.*

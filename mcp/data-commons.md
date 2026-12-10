@@ -140,14 +140,13 @@ current session.
    > Victoria. Give me the exact variable DCID and the provenance URL the tool
    > returned."*
 
-   A DCID and a provenance URL can only come from the tool. Prose without them
-   means the agent answered from memory and the server is **not** connected.
+   Inspect a successful Data Commons tool call and its raw result, including the variable, observation date and provenance. DCIDs and URLs are useful evidence fields, but can also be found on the web; their presence alone does not prove the connector ran.
 
 > ⚠️ **Why not just ask about Australia's population?** Because Claude already
 > knows it. With the server completely broken, it will answer from memory, cite
 > "the ABS", and look exactly like success. A check that passes when the thing is
 > broken is worse than no check — it manufactures false confidence. Always verify
-> with something only the tool could have produced.
+> the successful tool call and its returned data, not just a plausible answer.
 
 Once that passes, the `web-research` skill will also route statistics queries
 here automatically.
@@ -197,8 +196,7 @@ read the real error:
     question will usually be answered from World Bank or UN data, not WHO.
   - **No data returns empty, not an error** — the same shape as a working query
     that found nothing.
-  - **The rule that covers all of it:** if an answer has no DCID and no
-    provenance URL, it came from the model's memory, not from Data Commons.
+  - **Verify the route:** retain the successful tool result and cite its variable, date and provenance. Missing identifiers are a reporting gap to fix; identifiers alone do not prove tool use.
 - **Where your queries go:** every request hits Google's `api.datacommons.org`
   carrying your key. Worth knowing on a firm or government machine.
 - **Sibling sources:** [`paper-search.md`](paper-search.md) covers academic

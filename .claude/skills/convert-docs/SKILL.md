@@ -43,12 +43,12 @@ searchable, un-permissioned, and easy to sync somewhere it shouldn't be.
 
 ```bash
 command -v anydoc          # already installed? use it directly
-node --version             # Node 20+? use npx — nothing to install
+node --version             # supported Node release matching anydoc's current engines?
 ```
 
 | Situation | Route |
 |---|---|
-| Node 20+ present (or `anydoc` already installed) | **Route 1 — anydoc on the command line** |
+| A supported, compatible Node release (or working `anydoc`) is present | **Route 1 — anydoc on the command line** |
 | No Node, and they'd rather not install it | **Route 2 — anydoc in a browser tab** |
 | Scanned or photographed pages | **Route 3 — inspect the page images**, or an approved OCR route; current anydoc can opt into hosted OCR |
 | Huge scanned batch, *and* they already have OpenRouter | the paid OCR footnote |
@@ -65,7 +65,7 @@ node --version             # Node 20+? use npx — nothing to install
 anydoc report.pdf -o report.md
 ```
 
-**If it isn't, but Node 20 or newer is present — use `npx`, which fetches and runs it without installing:**
+**If it is not installed and a supported Node release satisfies the package's current engine requirements, use `npx` to download and run a temporary cached copy:**
 
 ```bash
 npx -y @firecrawl/anydoc report.pdf -o report.md
@@ -78,10 +78,10 @@ npx -y @firecrawl/anydoc report.pdf -o report.md
 > defeats the point of converting it. **One document per command** — anydoc doesn't take a folder,
 > so loop over the files yourself.
 
-The first `npx` run downloads a few megabytes and takes a moment; later runs are about a second.
+The first `npx` run downloads dependencies. Runtime depends on the document and environment; do not promise a batch duration before measuring a representative file.
 
 If the user is converting more than a handful of documents, offer once to make it permanent —
-`npm install -g @firecrawl/anydoc` — so every run is instant. Don't insist, and don't do it
+`npm install -g @firecrawl/anydoc` — to avoid repeated package resolution. Don't insist, and don't do it
 mid-task without asking.
 
 **If `npx` fails for any reason other than a missing Node** — proxy, blocked registry, offline, a
@@ -89,17 +89,15 @@ long silence then a wall of `npm error` — don't retry and don't debug it in fr
 Go to Route 2 or Route 3, finish the job, and mention it once at the end. A locked-down work
 laptop hits this, and a stalled download reads as a freeze.
 
-### If Node is missing or older than 20
+### If Node is missing or incompatible
 
 **Most course participants won't have Node, so this is the normal case, not an edge case.** What
 to do depends on the size of the job, because that's what decides whether setup is worth their time:
 
-- **One or a few documents** → don't mention Node at all. Use Route 3 and finish. Setup would take
-  longer than the task, and raising it here is exactly the derailment we're trying to avoid.
+- **One or a few documents** → prefer an available native, browser-local or page-image route. Avoid setup unless the alternatives cannot produce a suitable result.
 - **A folder, a batch, or anything they'll clearly repeat** → offer *before* you start, and give
-  them both options: *"There's a free converter that would do all 40 of these in under a minute.
-  I can set it up properly — about two minutes, one time — or you can drag them into a browser
-  page that does the same thing with nothing to install. Or I can just start now the slower way."*
+  them the feasible options: a local converter setup, an available browser conversion route, or
+  page-image transcription. Explain the trade-offs without inventing a setup or batch duration.
 
 When they want it installed, follow **[`setup-node.md`](setup-node.md)** in this skill's own
 folder — it has the per-platform steps, which Node version to use, what to do when a work laptop
@@ -108,9 +106,7 @@ they actually asked for.
 
 ## Route 2 — anydoc in a browser tab
 
-The same converter runs at **https://firecrawl.github.io/anydoc/** with **nothing to install** —
-it runs inside the browser page, so files never leave their computer. Drag a document in, get
-Markdown out, save it into the workspace.
+The browser converter is at **https://firecrawl.github.io/anydoc/**. Check the current page and selected conversion mode before uploading a file. Ordinary browser-local extraction may keep files on the device; hosted OCR or other external processing does not. Obtain permission for any external document transfer, then save the result to the agreed destination.
 
 Use this when Node is missing and the browser route is suitable. If the available browser tools can perform the authorised local-file operation, use them. If they cannot access the file picker or file, hand that step to the user and continue after it. Do not promise that every browser surface can reach local files.
 
@@ -122,8 +118,7 @@ fifty it isn't; steer them to Route 1 or do Route 3 yourself.
 You can read a document and write the Markdown out yourself. Slower and it costs tokens on a long
 file, but needs no new install when this session already exposes page images. Check those images were actually available; text-only extraction is not OCR.
 
-This is the universal backstop. Use it whenever the routes above aren't available, and always for
-scanned documents.
+Use this backstop only when the session actually exposes legible page images. If it does not, report what cannot be read and offer an available approved OCR route or user-assisted export. Do not claim that every document can be converted without additional access.
 
 Preserve the heading structure, keep tables as Markdown tables, and don't summarise — this is a
 conversion, not a précis. Say explicitly if you've had to drop anything (complex figures,
@@ -132,14 +127,12 @@ multi-column layouts that don't linearise).
 ## Footnote: paid OCR — only if they already have OpenRouter
 
 A scanned document is a *picture* of text. Without OCR, anydoc may return a NeedsOcr error or no useful text; its current hosted OCR is an opt-in external route. Route 3
-handles scans for free and should be your default. Only for a batch too large to read yourself,
+can transcribe accessible page images without a separate OCR service charge. Only for a batch too large to read yourself,
 *and* where the user already has the kit's OpenRouter key set up (`~/.fluency/openrouter.key` —
 see `mcp/openrouter.md` in the kit repo, normally `~/fluency-agents-and-skills/`), use its
 `file-parser` plugin. Full request shape is in `guides/file-conversion.md`.
 
-> ⚠️ **Always name the engine explicitly.** Omit it and OpenRouter falls back to `mistral-ocr`, which **bills**. Set `"engine": "cloudflare-ai"` (free) unless you've decided OCR is genuinely needed.
->
-> **`mistral-ocr` costs $2 per 1,000 pages. Tell the user the estimated cost and get a yes before you run it** — every time, including inside a batch. A 400-page batch is a real invoice, and it is not your money.
+> **Check the current provider documentation and name the engine explicitly.** Defaults, supported engines and prices can change. Estimate the cost for the requested batch, state that the document will be sent to the provider, and obtain any missing approval before paid or external processing. Include downstream model/API usage as well as parsing or OCR fees in the estimate: a parser advertised as free does not make the whole request free. Do not repeat an approval already covering the same provider, files and cost ceiling.
 
 No OpenRouter key set up? Say what's blocking you and offer to set it up (`mcp/openrouter.md` is agent-followable) rather than silently returning nothing.
 
@@ -158,9 +151,9 @@ For a folder of documents:
 
 1. **List what you're about to do first** — how many files, which route, and the cost (say "free" when it's free; say the number when it isn't). Get a yes before starting anything paid.
 2. **Keep a progress log** as you go (`conversion-log.md`, in the same `converted/` folder — not loose among their files): filename, route used, outcome. If the run is interrupted, you can resume without redoing work or re-billing.
-3. **Skip files already converted** — check for an existing `.md` before converting.
+3. **Resume safely.** Record the source path, file type and modification time or content hash in the log. Reuse a Markdown result only if it matches the current source and passed verification; an existing filename alone is not proof. Avoid collisions between same-stem files such as `report.pdf` and `report.docx`, and do not overwrite a user-edited conversion without resolving that choice.
 4. **Don't stop the whole batch on one failure.** Note it, carry on, and report the failures together at the end.
-5. **Sample-check the output.** On a large batch, open two or three results and confirm they're sound before telling the user all 70 worked.
+5. **Check coverage and extraction quality.** Confirm every requested file has an outcome and nonempty output where expected. Inspect representative results, including complex or scanned files, against their originals. Report how many were visually checked; a sample does not prove every conversion is faithful.
 
 This is a good candidate for a **routine** — *"each night, convert any new documents in `~/Inbox` to Markdown"*. Offer that if they're clearly doing it repeatedly.
 
@@ -179,7 +172,7 @@ asking.
 ## Don't
 
 - **Don't rename a file and call it converted.** `.docx` → `.md` changes nothing about the contents.
-- **Don't reach for a paid route at all** unless the user already has OpenRouter *and* the batch is too big to read. Scans are free — you can read them yourself.
+- **Prefer available local routes.** Use a paid or external route only when appropriate and authorised; do not assume page images or a particular provider are available.
 - **Don't run a paid conversion without explicit consent**, and never on a batch without stating the total.
-- **Don't block on an install.** Every route has a fallback that needs nothing; use it and offer the setup afterwards.
+- **Don't block unnecessarily on an install.** Use an available suitable route, or state the actual access/tool limit. Never promise a fallback that the session cannot perform.
 - **Don't claim success without looking at the output.**

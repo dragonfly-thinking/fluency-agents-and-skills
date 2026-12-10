@@ -28,8 +28,9 @@ If you are ever unsure whether a file is theirs or ours: **it's theirs.** Ask.
 
 ## What gets installed
 
-- **3 optional workers:** `critical-friend`, `fact-checker`, `vault-librarian`.
+- **3 optional workers:** `critical-reviewer`, `fact-checker`, `vault-librarian`.
 - **20 skills** on Claude and **19** on Codex: all listed in [README.md](README.md). The four additions are `project-plan`, `web-research`, `fact-check` and `find-notes`; Codex uses its own skill creator.
+- `critical-friend` is renamed `critical-reviewer` (`critical_friend` → `critical_reviewer` in Codex); the method stays `critical-review`.
 - The former `writing-editor`, `project-planner` and `web-searcher` workers are retired. Their methods now run through skills. Existing user customisations must be preserved during migration.
 
 The repo ships `.claude/` for Claude agents/skills, `.agents/skills/` for current local Codex skills, and `.codex/agents/` for Codex agents. Install the matching runtime files. The repo also carries `course-notes/` (the reference library — 14 topic modules organised by subject rather than by running order, plus `agents-md-snippets.md`, standing instructions for their orientation file), `guides/` (plain-English how-tos: GitHub, file conversion, folder guardrails, phone, VS Code, browser automation), and `mcp/` (external-connection setup guides) — these stay in the repo rather than being installed; see the wrap-up step.
@@ -54,42 +55,46 @@ a working kit whenever the network hiccups or a proxy intercepts — and the use
 their own files in that folder. Use this, which only swaps at the very end:
 
 ```bash
-cd ~   # never run this from inside the folder you're about to replace
+cd ~ || exit 1
+kit_stage=$(mktemp -d "${TMPDIR:-/tmp}/fluency-kit.XXXXXX") || exit 1
+kit_target="$HOME/fluency-agents-and-skills"
+kit_backup=""
 
-# 1. Download, and STOP if it failed (-f makes curl fail loudly on 404/5xx)
+# Download and extract into a new temporary folder. Never clear an old backup.
 curl -fL https://github.com/dragonfly-thinking/fluency-agents-and-skills/archive/refs/heads/main.zip \
-  -o /tmp/fluency-kit.zip || { echo "Download failed — existing kit left untouched."; exit 1; }
+  -o "$kit_stage/kit.zip" || { echo "Download failed; existing kit untouched."; exit 1; }
+unzip -qo "$kit_stage/kit.zip" -d "$kit_stage" \
+  || tar -xf "$kit_stage/kit.zip" -C "$kit_stage" \
+  || python3 -m zipfile -e "$kit_stage/kit.zip" "$kit_stage" \
+  || { echo "Extraction failed; existing kit untouched."; exit 1; }
+kit_source="$kit_stage/fluency-agents-and-skills-main"
+[ -f "$kit_source/AGENTS.md" ] && [ -d "$kit_source/.claude/skills" ] \
+  || { echo "Incomplete kit; existing copy untouched."; exit 1; }
+[ ! -L "$kit_target" ] || { echo "Existing kit is a symlink; review it before replacing."; exit 1; }
 
-# 2. Extract to a clean temp folder (NOT over the top of anything)
-rm -rf /tmp/fluency-kit-unpack && mkdir -p /tmp/fluency-kit-unpack
-unzip -qo /tmp/fluency-kit.zip -d /tmp/fluency-kit-unpack \
-  || tar -xf /tmp/fluency-kit.zip -C /tmp/fluency-kit-unpack \
-  || python3 -m zipfile -e /tmp/fluency-kit.zip /tmp/fluency-kit-unpack \
-  || { echo "Could not extract the zip — existing kit left untouched."; exit 1; }
-
-# 3. Only now swap it into place, keeping the old copy until the move succeeds
-rm -rf ~/fluency-agents-and-skills.previous
-[ -d ~/fluency-agents-and-skills ] && mv ~/fluency-agents-and-skills ~/fluency-agents-and-skills.previous
-mv /tmp/fluency-kit-unpack/fluency-agents-and-skills-main ~/fluency-agents-and-skills
+# Preserve the entire previous copy, including any learner-created files.
+if [ -e "$kit_target" ]; then
+  kit_backup=$(mktemp -d "$HOME/fluency-kit-backup.XXXXXX") || exit 1
+  mv "$kit_target" "$kit_backup/fluency-agents-and-skills" || exit 1
+fi
+if ! mv "$kit_source" "$kit_target"; then
+  # A failed cross-filesystem move can leave a partial destination. Preserve it.
+  if [ -e "$kit_target" ]; then
+    kit_failed=$(mktemp -d "$HOME/fluency-kit-failed.XXXXXX") || exit 1
+    mv "$kit_target" "$kit_failed/partial-kit" || exit 1
+  fi
+  [ -z "$kit_backup" ] || mv "$kit_backup/fluency-agents-and-skills" "$kit_target"
+  echo "Install move failed; inspect the paths before continuing."
+  exit 1
+fi
+[ -z "$kit_backup" ] || echo "Previous copy preserved at: $kit_backup/fluency-agents-and-skills"
 ```
 
-Three things that command is deliberately doing, so don't "simplify" them away:
-
-- **`-qo` on `unzip`**, not `-q`. Plain `-q` stops and *asks* about each existing file, which on a
-  real terminal blocks on a keypress and looks like a freeze.
-- **Three extraction attempts.** `unzip` is **not present on Windows Git Bash** (it was dropped
-  from Git for Windows), so `tar` and then Python are tried in turn. Keep `unzip` first — GNU tar
-  on Linux can't read zips.
-- **`cd ~` first.** Deleting the folder your shell is currently sitting in breaks every later
-  command in the session with `getcwd` errors, and recreating the path does not fix it.
-
-Afterwards, tell the user their previous copy is at `~/fluency-agents-and-skills.previous` and
-offer to delete it once they're happy. Don't delete it yourself without asking.
-
-> **On Windows:** all of the above runs in Git Bash, which is what the agent's shell will normally
-> be. `$HOME` correctly maps to `C:\Users\<name>`, so `~/.claude` is the right place. If you find
-> yourself in PowerShell instead, `curl` is an alias for `Invoke-WebRequest` and `-L` will fail —
-> use `Invoke-WebRequest -Uri <url> -OutFile <path>` and `Expand-Archive` instead.
+Use a new temporary extraction folder every time. The fallback extractors accommodate
+machines without `unzip`; `tar` support for ZIP depends on the version. Stop if all
+attempts fail. Keep the reported previous-copy path until the user agrees to remove it.
+These are POSIX-shell commands (macOS/Linux or Git Bash). In PowerShell, use
+`Invoke-WebRequest` and `Expand-Archive` with the same checks and backup rules.
 
 Only if `git` is *already* installed, cloning is a fine alternative (and makes later updates a `git pull`):
 
@@ -112,15 +117,15 @@ python3 scripts/install-kit.py --runtime claude --apply
 # Use --runtime codex for Codex, or run both if the user requested both.
 ```
 
-The script installs complete skill directories and three optional worker files. It compares content with the last recorded installation or the previous published stock manifest. Recognised stock updates are backed up outside discovery folders under `~/.fluency/backups/`; identical files stay unchanged. It records successful copies under `~/.fluency/install-manifests/` for future updates. It never copies this repo's orientation files into the user's setup.
+The script installs complete skill directories and three optional worker files. It compares content with the last recorded installation or the recognised previous-release stock manifests. Recognised stock updates are backed up outside discovery folders under `~/.fluency/backups/`; identical files stay unchanged. It records successful copies under `~/.fluency/install-manifests/` for future updates. It never copies this repo's orientation files into the user's setup.
 
 **Read every PRESERVED result.** Customised/unknown skills, workers and symlinks stay untouched. Install all safe items, then explain only the unresolved items. Offer to keep theirs, show the difference, or back up and adopt/merge the kit version. Do not call a partly migrated installation fully updated. In particular, an old customised `proofread` or `research-brief` may still force delegation, or a retained legacy worker may still auto-route. Do not delete it silently.
 
-Recognised stock `writing-editor`, `project-planner` and `web-searcher` files are archived. In an existing Codex config, only recognised stock kit role tables are updated or retired, with a backup; unrelated settings and custom roles remain. No network, sandbox or model settings are changed. The script does not enable delegation in a client where it is disabled.
+Recognised stock `writing-editor`, `project-planner`, `web-searcher` and former `critical-friend` files are archived. Stock Critical Friend registry entries migrate to Critical Reviewer; customised versions and aliases stay intact. In an existing Codex config, only recognised stock kit role tables are updated or retired, with a backup; unrelated settings and custom roles remain. No network, sandbox or model settings are changed. The script does not enable delegation in a client where it is disabled. If registry text cannot be edited without changing unrelated TOML values, the entire install stops before writing; review that config manually rather than bypassing the check.
 
 ### If Python 3.11+ is unavailable
 
-Do not install a new runtime without permission. Perform the same checks manually: compare each complete installed unit against the current kit and the git-blob hashes in `scripts/previous-kit.json`, or the saved install manifest. New or identical units can be copied; back up recognised stock units before replacing them. Treat any unknown difference, extra file or symlink as customised and ask before changing it. Archive only recognised retired worker files, outside the discovery folders. Preserve user configuration and merge only verified kit role tables when needed. Do not use a blanket copy over an existing installation.
+Do not install a new runtime without permission. Perform the same checks manually: compare each complete installed unit against the current kit and the git-blob hashes in `scripts/previous-kit.json` and `scripts/previous-skills-first-kit.json`, or the saved install manifest. New or identical units can be copied; back up recognised stock units before replacing them. Treat any unknown difference, extra file or symlink as customised and ask before changing it. Archive only recognised retired worker files, outside the discovery folders. Preserve user configuration and merge only verified kit role tables when needed. Do not use a blanket copy over an existing installation.
 
 ### Claude Code verification
 
@@ -130,7 +135,7 @@ Skills go in `~/.claude/skills/`; workers in `~/.claude/agents/`. In a fresh ses
 
 Skills go in `~/.agents/skills/`; named worker TOMLs in `~/.codex/agents/`. Check the installed client's discovery behaviour. The repo's `.codex/config.toml` is an optional compatibility registry: back up and merge missing roles only if the client requires it. Never replace the user's config. Request workers explicitly or through applicable skill instructions.
 
-Run a short `project-plan` or `proofread` task, then a bounded `critical_friend` or `fact_checker` task with its method available. If separate execution is unavailable, direct skills should still work; label any review as same-context. Hosted Work has its own skill/plugin install route, so a local copy does not prove hosted availability.
+Run a short `project-plan` or `proofread` task, then a bounded `critical_reviewer` or `fact_checker` task with its method available. If separate execution is unavailable, direct skills should still work; label any review as same-context. Hosted Work has its own skill/plugin install route, so a local copy does not prove hosted availability.
 
 If retrieval fails, distinguish a missing tool, network denial and authentication failure. Use available permitted tools or report the limit; do not silently change network permissions.
 
@@ -142,7 +147,7 @@ If retrieval fails, distinguish a missing tool, network denial and authenticatio
 npx skills add heredotnow/skill --skill here-now -g
 ```
 
-No API key is needed for anonymous publishing (URLs expire in 24h). For permanent URLs, the skill walks the user through an email sign-in to get a key — see `.agents/skills/here-now/SKILL.md`.
+No API key is needed for anonymous publishing (check the returned expiry; anonymous URLs normally expire in 24h). For account-managed URLs, the skill walks the user through an email sign-in to get a key — see `.agents/skills/here-now/SKILL.md`.
 
 ---
 
@@ -176,14 +181,14 @@ Then four more things:
    ⚠️ **Offering is where this goes wrong.** Do not paste snippets into their orientation file as part of the install, do not add several at once, and do not rewrite the file to "tidy it up". Show one, say what it changes, append it if they say yes. Re-read the *Never overwrite these* table above if you're about to touch that file.
 3. **Tell them the kit is theirs to shape.** One line is enough: *"If a skill ever gets something wrong, just tell me — I can update the skill so it doesn't happen again. And if you notice a task you repeat, I can turn it into a new skill."* (If they do tailor a skill, mention that re-installing the kit later will ask before overwriting it — it won't wipe their changes.)
 
-4. **Offer to sort out permissions now.** This is the single most common frustration in the first hour: the skills that fetch from the web (`research-brief`, `daily-brief`, `fact-checker`) and the ones that write files will otherwise ask for approval over and over — one prompt per site on a batch job. Ask: *"Want me to set up a sensible always-allow list so you're not approving every web fetch?"* If yes, read [`guides/interface-and-settings.md`](guides/interface-and-settings.md) § *Always-allow* — it gives the safe-vs-keep-asking split in principle, and [`guides/folder-guardrails.md`](guides/folder-guardrails.md) shows the actual `permissions` file shape to write it into. Note the guide's "review what you've been approving" method **won't work for a brand-new user** — they haven't approved anything yet — so for a first install, propose a starting list from the guide's table (web search and fetching yes; deleting files no) and explain each line in one sentence rather than writing a config they can't read.
+4. **Offer to sort out permissions now.** This is the single most common frustration in the first hour: the skills that fetch from the web (`research-brief`, `daily-brief`, `fact-check`) and the ones that write files will otherwise ask for approval over and over — one prompt per site on a batch job. Ask: *"Want me to set up a sensible always-allow list so you're not approving every web fetch?"* If yes, read [`guides/interface-and-settings.md`](guides/interface-and-settings.md) § *Always-allow* — it gives the safe-vs-keep-asking split in principle, and [`guides/folder-guardrails.md`](guides/folder-guardrails.md) shows the actual `permissions` file shape to write it into. Note the guide's "review what you've been approving" method **won't work for a brand-new user** — they haven't approved anything yet — so for a first install, propose a starting list from the guide's table (web search and fetching yes; deleting files no) and explain each line in one sentence rather than writing a config they can't read.
 
 ## Runtime dependencies to mention
 
 - **Web search** must be enabled for `fact-check`, `web-research`, `research-brief`, and `daily-brief` to verify/retrieve from the web. If it's off, they'll say so rather than invent.
 - **here-now** needs `curl`, `file`, and `jq` on PATH (standard on macOS/Linux).
 - **pdf-create** uses an already-installed Chrome/Edge; if none is found it falls back to "open the HTML and Cmd/Ctrl+P → Save as PDF" — no installs.
-- **browser-agent** needs Node.js plus a one-time browser download on first use — the skill (and `guides/browser-agent.md`) walks through it; nothing to do at install time.
+- **browser-agent** uses available native browser tools first. Its CLI fallback needs a supported installation method and a matching browser download; the skill and `guides/browser-agent.md` explain setup. Nothing needs installing until that route is used.
 
 ---
 

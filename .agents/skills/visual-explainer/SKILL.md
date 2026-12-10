@@ -41,13 +41,13 @@ The examples are finished pages. **Open the matching one before you write anythi
 
 ### 1. Get the inputs, and find the answer
 
-Pin down three things (ask if the user hasn't said):
+Use supplied context to pin down three things. Ask only when a missing detail would materially change the page; otherwise use a stated, reasonable assumption:
 
 - **Content** — the raw notes, data or document to work from.
 - **Audience** — team, executives, clients, general public? A page for a CEO looks different from one for new hires.
 - **Purpose** — inform, persuade, compare, or explain?
 
-Then find **the one-sentence answer** the page exists to deliver, such as "Step 3 is where the time goes" or "Go with the hybrid option". It becomes the first thing on the page. If you can't find one, ask the user what they want the reader to take away.
+Then find **the one-sentence answer** the page exists to deliver, such as "Step 3 is where the time goes" or "Go with the hybrid option", when supported by the source. A reference page, glossary or schedule need not have a conclusion: lead with what readers need to look up. Do not invent a recommendation to satisfy the layout.
 
 ### 2. Pick the page type, and open its example
 
@@ -115,7 +115,7 @@ Save to the user's workspace and give its path or download. Open the actual page
 - **Say who's looking.** The audience changes the design.
 - **Say what you want them to take away.** "The point is that step 3 is too slow" gets a far better page than "make this visual".
 - **Flag format constraints.** "Make it print as a single page" or "this is for a big screen in a meeting."
-- **Keep the ones you like.** Save a page you're happy with into this skill's `examples/` folder, and future pages will learn from it.
+- **Keep the ones you like.** Save approved examples in a user-owned project or reference folder. Updating the installed skill is a separate requested change, not a side effect of making a page.
 
 ---
 

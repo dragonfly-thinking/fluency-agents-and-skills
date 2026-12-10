@@ -16,22 +16,20 @@ Markdown is the workbench, not the deliverable. Say it that way; users worry the
 
 ## Why it matters — two reasons, and the second is bigger
 
-**1 · Cost.** A PDF gets handled one of two ways — imaging each page and interpreting the picture, or extracting the text — and in practice **both happen**. Anthropic's own PDF documentation puts the text cost at roughly **1,500–3,000 tokens per page depending on density**, then adds that *because each page is converted into an image, the same image-based cost calculations are applied*.
-
-> **Give them the mechanism, not a number: you pay for a PDF page twice — once as text, once as an image.** That stays true whatever the pricing does. Don't quote a single headline figure; it dates and users repeat it in their own organisations.
+**1 · Cost.** PDF handling depends on the model and tool: some routes send page images and text, while local extraction can provide text alone. Markdown can reduce the material sent to the model when page layout is unnecessary. Check the actual route and current pricing rather than claiming every PDF page is always charged twice.
 
 **2 · Searchability — this is the one that actually changes their working life.**
 
 You search using the same tools a programmer would: **across tens of thousands of files for a phrase, almost instantly**, finding every occurrence and reading the lines *around* each one to judge relevance. Needle, haystack, no effort.
 
-Locked inside PDFs and Word documents, that text isn't searchable the same way. You'd have to open and interpret documents one at a time — slower, far more expensive, and you'll often stop before reading everything relevant. **Converting their archive is what makes their own material searchable to you at all.**
+Locked inside PDFs and Word documents, that text isn't searchable the same way. You'd have to open and interpret documents one at a time — slower, far more expensive, and you'll often stop before reading everything relevant. Converting their archive makes ordinary text-search tools useful across the collection; other document-search tools may already index the originals.
 
 - **CSV instead of Excel**, same reason — a CSV is just text.
 - **Spreadsheets and tables** convert well into markdown tables: cheap to read, easy to reason over.
 
 ## The conversion routes
 
-- **The `convert-docs` skill.** Point it at a file or a folder. It uses **[anydoc](https://github.com/firecrawl/anydoc)** — free, open source, running **on their own machine**, so nothing is uploaded. Covers Word, PowerPoint, Excel, PDF, EPUB, CSV, OpenDocument, RTF, and it's fast enough to batch a folder. **Say the "nothing is uploaded" part unprompted** — it's the objection people don't voice.
+- **The `convert-docs` skill.** Point it at a file or a folder. Its default **[anydoc](https://github.com/firecrawl/anydoc)** conversion runs locally without uploading the document. This applies to the local converter, not the entire skill: hosted OCR, API fallbacks and reading the result into a cloud model have separate data flows. Explain the selected route before processing sensitive files. It covers Word, PowerPoint, Excel, text PDFs, EPUB, CSV, OpenDocument and RTF.
 - **Nothing installed at all?** The same converter [runs in a browser tab](https://firecrawl.github.io/anydoc/) — drag a file in, and it still never leaves their computer. Good for one or two files, and the right suggestion for anyone on a locked-down machine.
 - **You can convert natively**, no tooling. It works; it's slower and costs more tokens. Fine for a handful, wasteful for fifty.
 - **Scanned or layout-critical PDFs** need a higher-fidelity route. Options and cost trade-offs: [`../guides/file-conversion.md`](../guides/file-conversion.md).

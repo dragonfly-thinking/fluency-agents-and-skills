@@ -9,9 +9,9 @@ description: >
   assets, media, research, code, etc), share them with other agents, and
   continue across sessions and tools. Use when asked to "publish this", "host
   this", "deploy this", "share this on the web", "make a website", "put this
-  online", "create a webpage", "generate a URL", "build a chatbot", "save this
-  to my Drive", "store this for later", "write this to cloud storage", "share a
-  folder with another agent", or "use my here.now Drive".
+  online", or "use my here.now Drive", when here.now is the requested or agreed
+  destination. A request for a webpage alone does not authorise publishing.
+  Do not interpret generic "Drive" or "save this for later" as choosing here.now.
 ---
 
 # here.now
@@ -82,7 +82,7 @@ Outputs the live URL (e.g. `https://bright-canvas-a7k2.here.now/`).
 Under the hood this is a three-step flow: create/update -> upload files -> finalize. A site is not live until finalize succeeds.
 
 Without an API key this creates an **anonymous site** that expires in 24 hours.
-With a saved API key, the site is permanent.
+With a saved API key, use the returned persistence and expiry receipt; do not infer permanence from authentication.
 
 **File structure:** For HTML sites, place `index.html` at the root of the directory you publish, not inside a subdirectory. The directory's contents become the site root. For example, publish `my-site/` where `my-site/index.html` exists — don't publish a parent folder that contains `my-site/`.
 
@@ -129,13 +129,11 @@ If omitted, the script sends a fallback value.
 
 ## Signing in, credentials & state
 
-Anonymous sites (no API key) expire in 24 hours; a saved API key makes sites permanent.
+Anonymous sites (no API key) expire in 24 hours by default; authenticated persistence must be checked in the current publish receipt.
 For the full sign-in flow (one-time email code), where the script reads the API key
 from, and the `.herenow/state.json` schema, see **[`references/api.md`](references/api.md)**.
 
-The one thing to internalise now: after you obtain an API key, save it yourself with
-`mkdir -p ~/.herenow && echo "{API_KEY}" > ~/.herenow/credentials && chmod 600 ~/.herenow/credentials`
-— never ask the user to run that, and never pass the key via `--api-key` interactively.
+After obtaining an API key, use the runtime's supported secret storage when it can supply `HERENOW_API_KEY` to the helper. Otherwise write the credentials file with restrictive permissions from creation, without echoing the key into logs or exposing it in command arguments. See `references/api.md`. Do not ask the user to paste a secret-bearing shell command.
 
 ## What to tell the user
 

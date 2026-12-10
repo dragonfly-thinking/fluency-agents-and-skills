@@ -2,9 +2,9 @@
 # Merge only missing roles after backing up the existing user config.
 # Never overwrite user settings or change network permissions during installation.
 
-[agents.critical_friend]
+[agents.critical_reviewer]
 description = "Use only for a fresh, separately scoped reasoning review of a substantial argument or an explicitly independent critical review. Routine counterarguments use critical-review in the main conversation."
-config_file = "agents/critical-friend.toml"
+config_file = "agents/critical-reviewer.toml"
 
 [agents.fact_checker]
 description = "Use for an explicitly independent factual audit or a substantial pre-publication claim check. Ordinary one-claim checks use fact-check directly."
