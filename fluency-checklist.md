@@ -8,7 +8,7 @@ This file in the repo is a **template**. The live copy is at `~/.claude/fluency-
 
 ## How to use this
 
-**Never show the user the whole list.** Fourteen unticked boxes reads as homework and stalls people — which is the exact failure this file exists to prevent.
+**Never show the user the whole list.** A long list of unticked boxes reads as homework and stalls people — which is the exact failure this file exists to prevent.
 
 1. **Check before you ask.** Look at what's actually on their machine — orientation file, settings, installed skills, whether documents are already converted — and tick what's already true. Tell them what you found. People have usually done more than they think, and starting with three ticks changes how the rest lands.
 2. **Offer one thing.** Pick the item with the best payoff given how they actually work, say in a sentence what it would change *for them*, and offer to do it now, together. Not a menu.
@@ -36,7 +36,7 @@ This file in the repo is a **template**. The live copy is at `~/.claude/fluency-
 
 - [ ] **A skill run on something real** — `/proofread` on a piece of their own writing. Show them the same thing without the skill afterwards; the contrast is the point.
 - [ ] **A skill made from something they repeat** — listen for it. The second time they explain the same preference, offer to package it.
-- [ ] **A subagent for a role they keep needing** — they describe the specialist; you write the file. Never make them hand-write it.
+- [ ] **A deliberate choice between a skill and a worker** — package a recurring method as a skill. Use a separate worker only for a useful fresh review, broad search or independent parallel task; explain which benefit applies.
 
 ## Make it durable
 

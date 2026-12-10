@@ -122,5 +122,5 @@ A product launch works the same way through technical, marketing, and support re
 ## Pairs well with
 
 - **Research Brief** — when the premortem surfaces "we don't actually know X", brief it before deciding
-- **Project Planner** (subagent) — fold the mitigations into the real plan, don't keep them in a separate doc
-- **Critical Friend** (subagent) — hand it the plan to pressure-test the assumptions the premortem exposed
+- **Project Plan** (skill) — fold the mitigations into the real plan, don't keep them in a separate doc
+- **Critical Review** (skill) — use it on the plan to pressure-test the assumptions the premortem exposed

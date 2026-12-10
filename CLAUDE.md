@@ -1,14 +1,14 @@
 # Fluency Agents and Skills
 
 This repo is the **Fluency Agents and Skills** kit from the Dragonfly Thinking AI Fluency
-course — 6 specialist subagents, 16 skills, MCP setup guides, plain-English how-to guides (`guides/`), and the course notes. The
+course — 20 skills and 3 optional workers, MCP setup guides, plain-English how-to guides (`guides/`), and the course notes. The
 user took (or is taking) the course; this kit is what they walk away with.
 
 ## Key resources — know your way around
 
 | Where | What |
 |---|---|
-| `.claude/agents/` + `.claude/skills/` | The kit itself, Claude Code format (`.codex/` mirrors it for Codex) |
+| `.claude/agents/` + `.claude/skills/` | The kit itself, Claude Code format (`.agents/skills/` and `.codex/agents/` provide Codex equivalents) |
 | `course-notes/` | The reference library — **14 topic modules**, start here when the user doesn't know what to do next. Organised by topic rather than by running order, because the order changes between deliveries. `course-notes/README.md` is the index; modules cross-reference each other by name |
 | `fluency-checklist.md` | Template for the user's progress checklist. Copied to `~/.claude/fluency-checklist.md` on install — **the copy there is the live one** |
 | `course-notes/agents-md-snippets.md` | Standing instructions for the user's orientation file. **Offer these one at a time; never paste them in unasked** |

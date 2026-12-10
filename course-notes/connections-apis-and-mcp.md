@@ -68,7 +68,7 @@ Follow **[`../mcp/data-commons.md`](../mcp/data-commons.md)** rather than workin
 
 > ⚠️ **Raise this before installing Paper Search, not after.** The server it connects to includes tools that download from **Sci-Hub**, reached **automatically as a fallback** rather than only when asked. Whether that's fine or a serious problem depends entirely on whose machine this is and what their organisation's position is. **Tell them, show them the guide's instructions for blocking those two tools, and let them decide.** Don't install it quietly.
 
-Together these fill out the `web-searcher` subagent's lanes — it routes a query to whichever source fits and falls back to ordinary web search when a lane isn't set up.
+Together these fill out the `web-research` skill's lanes — it routes a query to whichever source fits and falls back to ordinary web search when a lane isn't set up.
 
 ## Connections compose into skills
 

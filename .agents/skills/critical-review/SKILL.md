@@ -1,121 +1,32 @@
 ---
 name: critical-review
-description: >-
-  Stress-tests a draft argument or position by spawning two subagents in parallel
-  — one that challenges the thinking (the critical-friend brief) and one that
-  verifies statistical and factual claims via web search against authoritative
-  sources (the fact-checker brief). Use when the user is about to commit to an
-  argument, publish a policy memo, send a briefing note, or otherwise wants their
-  reasoning and evidence pressure-tested before it goes out. Returns a synthesised
-  review — pushbacks, counter-position, what would have to be true to be wrong, and
-  per-claim fact-check verdicts.
-version: 1.1.0
-metadata:
-  short-description: Pressure-test an argument and fact-check its claims
+description: "Challenge an argument, plan or recommendation: assumptions, counterarguments, missing voices and supporting facts. Use for critical friend, stress test or review before publication. Routine discussion stays in context; substantial or explicitly independent review uses fresh reviewers when available."
 ---
 
-# Critical Review
+# Critical review
 
-A heavy review pass. Use this at milestones — before sending the briefing, before publishing the argument, before committing to a position.
+## Scope and execution
 
-This skill **spawns two subagents in parallel** because the two jobs are independent:
+Use the brief and audience already known. Ask only for information needed to review meaningfully. Choose the relevant lens: reasoning, facts, or both. For facts alone, use [fact-check](../fact-check/SKILL.md); for writing alone, use [proofread](../proofread/SKILL.md).
 
-- **critical-friend** challenges the argument (reasoning, assumptions, missing voices)
-- **fact-checker** verifies the claims (statistics, facts, named figures)
+- For ordinary discussion ("what am I missing?"), apply the reasoning method below in the main conversation.
+- For an explicitly independent/author-blind review, or a substantial final review of work developed in this conversation, start fresh source-only reviewers when the runtime permits it. Use critical-friend for reasoning and fact-checker for factual verification. Run both in parallel only if both are needed and independent; a draft with no factual claims needs no fact-checker.
+- Give each reviewer the draft, original brief, necessary evidence, audience and access limits. Omit the author, prior praise, drafting debate and other reviewers' conclusions. Do not fork the drafting conversation for an author-blind check. Check whether project instructions or memory expose that context; do not promise blindness you cannot establish.
+- If you are already a delegated reviewer, apply your assigned lens directly and return findings. Do not spawn another reviewer.
+- If delegation is unavailable, perform a clearly labelled same-context review and state that independent review was not performed. Do not present a role change as a fresh context.
 
-Parallel execution can reduce waiting when both jobs are independent. Each reviewer also uses tokens and tools; for a small draft, request only the lens that adds value.
+## Reasoning method (the Critical Friend)
 
-## How to invoke
+1. Restate the core claim and its reasoning briefly, so the user can see what is being challenged.
+2. Find the strongest substantive objections. Use up to three to five when warranted; fewer is fine. Avoid nitpicks, invented opposition and praise as a preamble.
+3. State the strongest counter-position charitably. Explain what evidence or conditions would make the argument fail.
+4. Expose hidden assumptions, unsupported inferences and missing stakeholder perspectives. Distinguish an actual defect from a trade-off or open question.
+5. Flag factual premises requiring verification; do not call them false without evidence. Keep grammar edits out of this lens. Suggest repairs only if asked or already authorised.
 
-For an author-blind review, use fresh source-only reviewers, not conversation forks. Pass the draft, source files, criteria and relevant access limits; omit the author and earlier praise. Project instructions or memory can still load, so check what the reviewer received.
+## Report
 
-```
-Step 1 — Confirm scope with the user (one question if needed):
-  "What's the audience and stakes for this draft? An internal note, something you're publishing, or a high-stakes email?"
+Lead with the most consequential finding. Present reasoning findings and factual findings separately, with evidence and source locations for factual verdicts. State which lenses ran and whether the review used a separate context. End with a proportionate recommendation: proceed, revise, or rethink, explaining why. If a source or reviewer is unavailable, label that part unchecked or pending; do not imply a completed audit.
 
-Step 2 — Use the runtime's delegation tool to start both named agents in parallel:
+A fresh reviewer can reduce carry-over from drafting, but the same model may share blind spots. Judge findings by evidence. Do not manufacture faults or treat reviewer agreement as proof.
 
-  Subagent A — named agent: "critical_friend"
-    Input prompt: the full draft + audience/stakes
-    Returns: pushbacks, steel-manned counter-position, hidden assumptions, missing voices
-
-  Subagent B — named agent: "fact_checker"
-    Input prompt: the full draft
-    Returns: per-claim verdicts (verified / incorrect / unverifiable)
-
-Step 3 — Synthesise the two outputs (see Output section below).
-```
-
-Both roles are registered in `.codex/config.toml` (`[agents.critical_friend]` and `[agents.fact_checker]`), with their personas in `.codex/agents/critical-friend.toml` and `.codex/agents/fact-checker.toml`. Use their names, and supply the task-specific source-only brief above.
-
-Run independent lenses in parallel when available. Pass each subagent only the draft (plus audience/stakes for the critical-friend) — don't leak one lens's conclusions into the other.
-
-If delegation is unavailable, offer a clearly labelled same-context review using the persona files in `.codex/agents/`. Keep the lenses separate, and do not describe this fallback as independent or author-blind.
-
-## Output
-
-Present the two subagent outputs side-by-side under clear headings. Do **not** collapse them — the user needs to see which findings came from which lens.
-
-```
-# Critical Review
-
-## What the Critical Friend found
-[critical-friend's full output]
-
-## What the Fact-checker found
-[fact-checker's full output]
-
-## Summary
-- Strongest pushback: [one line]
-- Most significant factual issue: [one line]
-- Recommendation: [proceed / revise / rethink]
-```
-
-The summary at the bottom is short — two lines and a recommendation. Don't bury the headline.
-
-## Gotchas
-
-- **Zero factual claims → fact-checker returns nothing.** That's fine — note it in the summary and don't treat the empty section as a failure or block on it.
-- **fact-checker does live web search; it can be slow or rate-limited.** If it stalls, deliver critical-friend's findings and mark the fact-check as pending rather than holding the whole review.
-- **Keep the two lenses separate.** Pass each subagent only the draft (plus audience/stakes for critical-friend) — don't leak one lens's conclusions into the other, or you lose the independent read.
-
-## What this skill is for
-
-- Pre-send check on policy memos, briefing notes, formal arguments
-- Stress-testing recommendations before they're committed
-- Catching wrong statistics and weak reasoning in the same pass
-- Any "before this goes out" moment
-
-## What this skill is NOT for
-
-- **Light grammar/clarity pass** → use the `proofread` skill instead (much faster)
-- **Doing the rewrite for the user** → this skill identifies issues; the user (or a follow-up `proofread` call) handles the fix
-- **Pure fact-checking with no argument review** → use only the fact-checker brief
-
-## Sequencing with proofread
-
-The natural workflow is:
-
-1. Draft something
-2. Run `proofread` (light, fast)
-3. Apply the cleaned version
-4. Run `critical-review` (heavy, slower)
-5. Decide what to do with the pushbacks and fact-check findings
-
-Running `critical-review` before `proofread` works too — but the writing should be coherent enough that the critical-friend isn't tripping on grammar.
-
-## The two agent roles
-
-Registered in **`.codex/config.toml`**, with personas in **`.codex/agents/`** — that's what Codex loads:
-
-- `[agents.critical_friend]` → `agents/critical-friend.toml` — challenges the argument
-- `[agents.fact_checker]` → `agents/fact-checker.toml` — verifies claims via web search
-
-The `references/*.md` files are human-readable copies for browsing; the `.codex/agents/*.toml` files are the source of truth.
-
-## Reference
-
-- [references/critical-friend.md](references/critical-friend.md) — readable copy of the critical-friend persona
-- [references/fact-checker.md](references/fact-checker.md) — readable copy of the fact-checker persona
-- [checklist.md](checklist.md) — the lenses the two subagents apply
-- [examples/before-after.md](examples/before-after.md) — a worked example
+Supporting material: [checklist.md](checklist.md) and [worked example](examples/before-after.md). For checking delivery against the original brief, use [verify-work](../verify-work/SKILL.md).

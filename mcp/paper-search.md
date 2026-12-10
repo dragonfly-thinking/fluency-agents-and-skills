@@ -4,7 +4,7 @@
 Paper Search data source so they can search academic literature — arXiv, PubMed,
 bioRxiv, Semantic Scholar and around twenty more — just by asking.** This connects
 the `paper-search` MCP server, which powers the **academic / papers** lane of the
-`web-searcher` agent in this kit.
+`web-research` skill in this kit.
 
 **No API key is needed to get started.** The only requirement is `uv` (a fast
 Python runner); if it's missing, install it in Step 1.

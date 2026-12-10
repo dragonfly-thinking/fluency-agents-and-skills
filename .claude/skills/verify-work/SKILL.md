@@ -11,13 +11,13 @@ version: 1.1.0
 
 # Verify Work
 
-> An agent should never mark its own homework. Get a fresh one to tear it apart.
+> Check the work against evidence. For an independent check, use a fresh reviewer.
 
 At the end of the day *you're* responsible for what the agent produces — so build
 verification into the workflow instead of hoping. This skill takes the original
 request and the finished work, then spins up **fresh adversarial reviewers** whose
-only job is to find where the work falls short. They weren't involved in producing
-it, they have no stake in it looking good, and they're told to be sceptical.
+only job is to find where the work falls short. Use reviewers that were not involved in producing it and brief them to check evidence.
+Fresh context can reduce carry-over from drafting; it does not eliminate shared model biases.
 
 **When to use this skill:**
 - "Verify this against what I asked for"
@@ -47,8 +47,7 @@ That checklist is the contract the reviewers verify against.
 
 ### Step 2 — Send in the adversarial reviewers
 
-Spin up **one to three fresh sub-agents** depending on the size of the work. Use source-only contexts, not forks that inherit the drafting conversation. If the runtime cannot provide a separate context, say that independence was not tested; a same-context pass may still find defects. Each reviewer
-gets: the requirements checklist, the finished work (or paths to it), and an
+Spin up **one to three fresh sub-agents** depending on the size of the work. Use source-only contexts, not forks that inherit the drafting conversation. If the runtime cannot provide a separate context, say that independence was not tested; a same-context pass may still find defects. Use a general reviewer for completeness/fitness; do not force those jobs into the reasoning-only critical-friend role. If already a delegated verifier, perform your assigned check directly rather than spawning more reviewers. Each reviewer gets: the requirements checklist, the finished work (or paths to it), and an
 explicitly adversarial brief:
 
 > *"You did not produce this work and you should assume it has problems. For each
@@ -62,7 +61,7 @@ Useful reviewer lenses when running more than one:
 | Lens | What it hunts for |
 |------|-------------------|
 | **Completeness** | Requirements skipped or half-done; the item quietly dropped from a list of ten |
-| **Correctness** | Claims that don't match the source; numbers, names and quotes that don't check out (delegates well to the **fact-checker** agent, bundled in this kit under `agents/`) |
+| **Correctness** | Claims that don't match the source; numbers, names and quotes that don't check out (use the [fact-check](../fact-check/SKILL.md) method, optionally in the **fact-checker** worker) |
 | **Fitness** | It's complete and accurate — but is it actually what was *asked for*? Right format, right audience, right length? |
 
 ### Step 3 — The verdict
@@ -101,13 +100,13 @@ or *needs a redo* — and offer to fix the gaps.
 - Doesn't verify subjective quality ("is this insightful?") — it verifies the work
   against what was asked
 - Doesn't replace your judgement on whether the *requirements themselves* were right
-- Doesn't fix anything without asking first
+- Reports the gaps; perform corrections when the user has already authorised them, otherwise offer them
 
 ## Pairs well with
 
-- **critical-friend** (bundled in this kit under `agents/`) — for pressure-testing the
+- **critical-review** skill (with an optional critical-friend worker) — for pressure-testing the
   *argument* in a piece of work, not just its compliance with the brief
-- **fact-checker** (bundled in this kit under `agents/`) — the correctness lens for
+- **fact-check** skill (with an optional fact-checker worker) — the correctness lens for
   factual/statistical claims
 - **new-project** — task files written by `new-project` make ideal requirement
   checklists to verify against

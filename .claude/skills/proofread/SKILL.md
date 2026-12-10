@@ -1,67 +1,20 @@
 ---
 name: proofread
-description: >-
-  Proofreads and improves a draft for clarity, grammar, structure, and tone by
-  delegating to the writing-editor subagent. Use when the user asks to
-  "proofread", "polish", "tidy up", "check", or "edit" a piece of writing —
-  emails, briefing notes, abstracts, paragraphs, drafts of anything. Returns
-  tracked-style suggestions plus a cleaned version. Does not check argument
-  quality or facts.
-version: 1.1.0
+description: "Edit or proofread emails, briefs, abstracts and drafts for grammar, clarity, structure and tone while preserving the writer's voice. Use for polish, tidy up or edit requests; work in the main conversation by default."
 ---
 
-# Proofread
+# Proofread and edit
 
-A light writing pass. Use this every time the user is about to send or publish something and wants the writing tightened.
+Use the draft, audience, document type and preferences already supplied. Ask only if a missing detail would materially change the edit. Apply the method here in the main conversation; no writing-editor subagent is required.
 
-## How to invoke
+## Editing method
 
-Delegate the work to the **writing-editor** subagent. Do not do the editing yourself in the main thread — the subagent has the right instructions for voice preservation, register matching, and output format.
+1. Match the requested depth. For proofreading, fix mechanics and obvious clarity problems; do not rearrange the argument. For a substantive edit, also improve paragraph order, transitions, concision and tone. Rewrite from scratch only if requested.
+2. Preserve the writer's voice, meaning, distinctive phrases and stated constraints. Retain British or American English as supplied; default to British English if unspecified. Keep natural contractions. Remove empty jargon and AI stock phrases rather than adding them.
+3. Check grammar, punctuation, agreement and tense; then unclear subjects, vague references, repetition and buried points. Use [checklist.md](checklist.md) for the full pass.
+4. Flag a doubtful factual claim for [fact-check](../fact-check/SKILL.md); do not silently change facts or claim they were verified. Use [critical-review](../critical-review/SKILL.md) if asked to challenge the reasoning.
+5. Return the cleaned draft and a short account of material changes. For a detailed review, include quote → proposed change → reason. Follow a request for only the corrected text. Make structural moves visible; do not invent edits to fill categories.
 
-```
-Invoke writing-editor with:
-- The draft (full text)
-- The document type (email / briefing note / abstract / blog post / other)
-- The audience (if known)
-```
+## Optional delegation
 
-If the document type or audience isn't obvious, ask the user one question before invoking.
-
-## What this skill is for
-
-- Pre-send check on emails, briefing notes, drafts
-- Cleaning up dictated text
-- Sanding a paragraph the user is unsure about
-- Catching typos and clarity issues in something near-final
-
-## What this skill is NOT for
-
-- **Stress-testing an argument** → use the `critical-review` skill instead
-- **Fact-checking statistics** → use the `critical-review` skill (it includes fact-checking)
-- **Rewriting from scratch** → that's a rewrite, not a proofread; brief the writing-editor with that explicit instruction instead
-
-## Output
-
-The writing-editor returns a structured edit list plus a cleaned version. Present the subagent's output to the user as-is. Do not summarise or filter — the writer needs to see the actual edits.
-
-Expect this shape (pass it straight through):
-
-```
-## Edits
-### Grammar & typos — quote → fix → one-line reason if non-obvious
-### Clarity — quote → rewrite → reason
-### Structure — merge / split / transition notes
-### Tone — only if there's a real issue
-
-## Cleaned version
-[the full draft with edits applied; structural moves footnoted]
-```
-
-## Gotchas
-
-- **Don't re-edit the writing-editor's output in the main thread.** Running it through a second voice undoes the voice-preservation the subagent just did — present its edits and cleaned version as-is.
-- **Don't fire this on a fact-check or argument request.** "Is this true?" or "is this convincing?" is `critical-review`, not proofread — this pass only touches the writing, never the thinking or the facts.
-
-## Reference
-
-See [checklist.md](checklist.md) for the editing pass criteria the writing-editor applies.
+Use a separate worker only for an explicitly requested fresh editorial review or a large batch of independent documents. Give it this skill, the draft, audience and relevant voice examples. Keep interactive revision in the main conversation. Check delegated edits against the user's constraints before presenting them; avoid a second gratuitous rewrite.

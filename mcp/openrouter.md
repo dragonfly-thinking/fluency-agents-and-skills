@@ -3,7 +3,7 @@
 **You are an AI coding agent (Claude Code or Codex). The user wants to set up
 OpenRouter — one API key that unlocks capabilities this kit can't do on its own:
 image generation, live web search with real
-citations, and X/social search (the premium lanes of the `web-searcher` agent).
+citations, and X/social search (the premium lanes of the `web-research` skill).
 The same key also unlocks PDF→Markdown conversion including true OCR — that one
 isn't part of the engine script below; it's a separate recipe in
 [`../guides/file-conversion.md`](../guides/file-conversion.md).**
@@ -107,16 +107,10 @@ python3 ~/.fluency/bin/openrouter.py image "a single dragonfly over still water 
 ```
 
 …and open the result for them. From now on image generation and the
-`web-searcher` agent's premium/social lanes work automatically — just ask your
+`web-research` skill's premium/social lanes work automatically — just ask your
 agent to "generate an image of …" and it runs the engine directly.
 
-> **On Codex, verify there too — passing on Claude Code proves nothing.** Codex
-> runs agents in a sandbox that **blocks outbound network by default**, so the
-> key can be perfect and every call still fail. The kit's `.codex/config.toml`
-> sets `network_access = true` under `[sandbox_workspace_write]` to prevent this;
-> if you merged your own config rather than using the kit's, add that block. To
-> confirm, ask the Codex agent to run a search and check it actually cites live
-> sources rather than quietly answering from memory.
+> **Verify in each runtime you use.** A working key in Claude Code does not prove that a shell-backed route is permitted in Codex. A network failure may be caused by sandbox or managed-device restrictions, rather than an invalid key. The kit's `.codex/config.toml` contains only optional worker registrations; it does not enable network access. Test an actual permitted search and open a returned source. If the shell route is blocked, use available built-in/connected retrieval or explain the limit. Change network settings only with explicit authorisation and within device policy.
 
 ---
 
@@ -139,4 +133,4 @@ agent to "generate an image of …" and it runs the engine directly.
   configs, and no restart needed.
 - Siblings in this folder: [`paper-search.md`](paper-search.md) (academic
   literature, no key to start) and [`data-commons.md`](data-commons.md) (public
-  statistics, free key) — together they fill out `web-searcher`'s lanes.
+  statistics, free key) — together they fill out `web-research`'s lanes.

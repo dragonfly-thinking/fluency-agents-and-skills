@@ -1,6 +1,6 @@
 # Install guide — for the agent
 
-**You are an AI coding agent (Claude Code or Codex). The user has asked you to set up this kit. Follow the steps for the user's runtime below.** This installs 6 specialist subagents and 16 skills into the user's environment so they're available in every session, not just this folder.
+**You are an AI coding agent (Claude Code or Codex). The user has asked you to set up this kit. Follow the steps for the user's runtime below.** This installs 20 skills (19 for Codex) and 3 optional workers into the user's environment so they're available in every session, not just this folder.
 
 If you don't know which runtime you're in: you're **Claude Code** if you read `CLAUDE.md` and use `.claude/`; you're **Codex** if you read `AGENTS.md` and use `.codex/`. If unsure, ask the user.
 
@@ -18,8 +18,8 @@ capability this kit adds. **These are never yours to replace:**
 |---|---|---|
 | **Their orientation file** — `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, or any `CLAUDE.md`/`AGENTS.md` in a project | They wrote it, usually by interview. It is the single most personal file in their setup. | **Never write to it during install.** Snippets from `course-notes/agents-md-snippets.md` are *offered* after the install, one at a time, and appended only on an explicit yes. |
 | **Their checklist** — `~/.claude/fluency-checklist.md` | Holds their ticked progress and notes. | If it exists, leave it. Add only genuinely new items from the template, unticked, at the end. |
-| **Skills they've tailored** | The course told them to shape these. Theirs is the version tuned to their work. | The MODIFIED check below catches these. Ask before touching any of them. |
-| **`~/.codex/config.toml`** | Contains config that isn't ours. | Back it up, then *merge* the `[agents.*]` blocks. Never overwrite the file. |
+| **Skills they've tailored** | The course told them to shape these. Theirs is the version tuned to their work. | The installer reports these as PRESERVED. Ask before touching any of them. |
+| **`~/.codex/config.toml`** | Contains config that isn't ours. | Back up before changing recognised kit registry entries; merge missing roles only if the client needs them. Preserve all unrelated settings. |
 | **`context/`, `projects/`, `user.md`, and anything else in their workspace** | Their actual work. | Don't touch it. Don't tidy it. Don't reorganise it. |
 
 If you are ever unsure whether a file is theirs or ours: **it's theirs.** Ask.
@@ -28,8 +28,9 @@ If you are ever unsure whether a file is theirs or ours: **it's theirs.** Ask.
 
 ## What gets installed
 
-- **6 agents** (specialists a skill can delegate to): `critical-friend`, `fact-checker`, `writing-editor`, `project-planner`, `vault-librarian`, `web-searcher`
-- **16 skills** (verbs the user invokes): `setup-workspace`, `new-project`, `proofread`, `critical-review`, `research-brief`, `premortem`, `daily-brief`, `visual-explainer`, `slides`, `canvas-design`, `pdf-create`, `here-now`, `verify-work`, `convert-docs`, `skill-creator` *(Claude only — Codex has its own built in)*, `browser-agent`
+- **3 optional workers:** `critical-friend`, `fact-checker`, `vault-librarian`.
+- **20 skills** on Claude and **19** on Codex: all listed in [README.md](README.md). The four additions are `project-plan`, `web-research`, `fact-check` and `find-notes`; Codex uses its own skill creator.
+- The former `writing-editor`, `project-planner` and `web-searcher` workers are retired. Their methods now run through skills. Existing user customisations must be preserved during migration.
 
 The repo ships `.claude/` for Claude agents/skills, `.agents/skills/` for current local Codex skills, and `.codex/agents/` for Codex agents. Install the matching runtime files. The repo also carries `course-notes/` (the reference library — 14 topic modules organised by subject rather than by running order, plus `agents-md-snippets.md`, standing instructions for their orientation file), `guides/` (plain-English how-tos: GitHub, file conversion, folder guardrails, phone, VS Code, browser automation), and `mcp/` (external-connection setup guides) — these stay in the repo rather than being installed; see the wrap-up step.
 
@@ -100,77 +101,38 @@ Use `~/fluency-agents-and-skills` as the standard location — the course materi
 
 ---
 
-## Claude Code install
+## Install or update the matching runtime
 
-**Check what's already there before you copy anything.** `cp -R` overwrites silently, and this is the *update* path as much as the first-install path — a returning participant may have tailored a kit skill exactly as the course told them to, and a careless copy destroys that work. Check every time:
-
-**Compare contents, not just names** — otherwise every re-install flags all 16 skills as
-"existing", the user gets asked an unanswerable question about each, and the update they re-ran
-the install *for* never happens. Only genuinely **modified** files deserve a question:
+Prefer the included installer with Python 3.11 or later. Run from the repository root:
 
 ```bash
-cd ~/fluency-agents-and-skills || { echo "Not in the kit folder — get the repo first (Step 0)"; exit 1; }
-[ -d .claude/skills ] || { echo "This doesn't look like the kit folder — no .claude/skills inside"; exit 1; }
-mkdir -p ~/.claude/agents ~/.claude/skills
-
-# Only report things the user has actually CHANGED
-for f in .claude/agents/* .claude/skills/*; do
-  n=$(basename "$f"); d=$(dirname "$f"); t="$HOME/$d/$n"
-  [ -e "$t" ] && ! diff -rq "$f" "$t" >/dev/null 2>&1 && echo "MODIFIED: $d/$n"
-done
-echo "--- check complete"
+python3 scripts/install-kit.py --runtime claude
+# Inspect the preview, then apply safe changes already authorised by the install request:
+python3 scripts/install-kit.py --runtime claude --apply
+# Use --runtime codex for Codex, or run both if the user requested both.
 ```
 
-**Nothing listed as MODIFIED** — nothing of theirs is at risk. Copy everything straight over;
-identical files are unchanged and older ones get the update they wanted. Don't ask a question here:
+The script installs complete skill directories and three optional worker files. It compares content with the last recorded installation or the previous published stock manifest. Recognised stock updates are backed up outside discovery folders under `~/.fluency/backups/`; identical files stay unchanged. It records successful copies under `~/.fluency/install-manifests/` for future updates. It never copies this repo's orientation files into the user's setup.
 
-```bash
-cp -R .claude/agents/*  ~/.claude/agents/
-cp -R .claude/skills/*  ~/.claude/skills/
-```
+**Read every PRESERVED result.** Customised/unknown skills, workers and symlinks stay untouched. Install all safe items, then explain only the unresolved items. Offer to keep theirs, show the difference, or back up and adopt/merge the kit version. Do not call a partly migrated installation fully updated. In particular, an old customised `proofread` or `research-brief` may still force delegation, or a retained legacy worker may still auto-route. Do not delete it silently.
 
-**Something listed as MODIFIED** — that's a skill they've tailored. Name just those, and ask
-before touching them. Don't assume the kit's copy is better; theirs is the one tuned to their
-work. Three choices:
+Recognised stock `writing-editor`, `project-planner` and `web-searcher` files are archived. In an existing Codex config, only recognised stock kit role tables are updated or retired, with a backup; unrelated settings and custom roles remain. No network, sandbox or model settings are changed. The script does not enable delegation in a client where it is disabled.
 
-- **Keep mine** — skip those, install everything else.
-- **Take the kit's** — back their version up **outside** the skills folder first, then copy:
-  `mkdir -p ~/.claude/skills-backup && cp -R "$HOME/.claude/skills/<name>" ~/.claude/skills-backup/`
-  (Keep the quotes — skill names can contain spaces. And never leave a `<name>.backup` folder
-  *inside* `~/.claude/skills/`; it would load as a second copy of the same skill.)
-- **Show me what's different** — summarise the changes in plain English. Don't paste raw `diff`
-  output at someone who's never seen one.
+### If Python 3.11+ is unavailable
 
-Install everything not listed either way. And anything in `~/.claude/` that isn't part of the
-kit, leave completely alone — the user's own agents and skills are not yours to tidy up.
+Do not install a new runtime without permission. Perform the same checks manually: compare each complete installed unit against the current kit and the git-blob hashes in `scripts/previous-kit.json`, or the saved install manifest. New or identical units can be copied; back up recognised stock units before replacing them. Treat any unknown difference, extra file or symlink as customised and ask before changing it. Archive only recognised retired worker files, outside the discovery folders. Preserve user configuration and merge only verified kit role tables when needed. Do not use a blanket copy over an existing installation.
 
-> Note the check only sees `~/.claude/skills/`. If a kit skill name is also installed as a
-> **plugin**, that copy is invisible here — if a skill misbehaves after install, that's worth
-> checking.
+### Claude Code verification
 
-Claude Code auto-discovers `~/.claude/agents/` and `~/.claude/skills/`. Restart the session (or start a new one) and the skills/agents are live. Skills route automatically when the user describes the task.
+Skills go in `~/.claude/skills/`; workers in `~/.claude/agents/`. In a fresh session, confirm the expected skills appear and `/agents` lists the three optional workers. Run a short `proofread` task directly, then an explicitly independent critical review. Confirm the reviewer actually used a separate context and loaded its skill. File copying alone is not runtime verification.
 
-**Verify:** in the new session, have the user type `/` — the installed skills (`proofread`, `slides`, `new-project`, …) should appear in the list — and run `/agents` to confirm the six subagents are registered. If they don't appear, check the files actually landed (`ls ~/.claude/skills ~/.claude/agents`) and that the session was fully restarted.
+### Codex verification
 
----
+Skills go in `~/.agents/skills/`; named worker TOMLs in `~/.codex/agents/`. Check the installed client's discovery behaviour. The repo's `.codex/config.toml` is an optional compatibility registry: back up and merge missing roles only if the client requires it. Never replace the user's config. Request workers explicitly or through applicable skill instructions.
 
-## Codex install
+Run a short `project-plan` or `proofread` task, then a bounded `critical_friend` or `fact_checker` task with its method available. If separate execution is unavailable, direct skills should still work; label any review as same-context. Hosted Work has its own skill/plugin install route, so a local copy does not prove hosted availability.
 
-Current Codex discovers skills in `~/.agents/skills/` and named agent TOMLs in `~/.codex/agents/`. Copy the full skill folders and the six named agent files. The configuration reference still supports `[agents.*]` registrations for compatibility; merge them only when the installed client requires that route, after backing up the existing config.
-
-**Run the same collision check as the Claude section above** — against `~/.agents/skills` and `~/.codex/agents` — before copying. Same reasoning, same three choices to offer.
-
-```bash
-mkdir -p ~/.agents/skills ~/.codex/agents
-cp -R .agents/skills/*  ~/.agents/skills/
-cp -R .codex/agents/*  ~/.codex/agents/
-```
-
-Current clients discover the six agent files by their `name` fields. Start a fresh session, ask it to list a supplied skill and a named agent, then run one bounded task with each.
-
-The configuration reference still supports `[agents.<name>].config_file`; older clients may need the registry in `.codex/config.toml`. If that route is needed, back up the existing user config and merge only the missing agent blocks. Never overwrite the file or copy a network setting silently. Configure permissions on the parent session: a custom agent's `sandbox_mode` field does not enforce a separate boundary.
-
-If a shell-backed research route fails, distinguish a missing tool, blocked network and authentication error before proposing a change. Ask before broadening network access; on a managed device the user may need their administrator. Built-in search and connected tools can remain available even when shell networking is blocked.
+If retrieval fails, distinguish a missing tool, network denial and authentication failure. Use available permitted tools or report the limit; do not silently change network permissions.
 
 ## The here-now skill (special)
 
@@ -188,7 +150,7 @@ No API key is needed for anonymous publishing (URLs expire in 24h). For permanen
 
 Tell the user it's done and give them something to try:
 
-> "Installed 6 agents and 16 skills. **First time?** Run *`setup-workspace`* — it'll interview you and create your `CLAUDE.md` / `AGENTS.md` + `context/` + `projects/` for you. **Been here before?** Run *`setup-workspace`* again — it'll spot what's missing from your setup and fill just those gaps. Or try: *start a new project with `new-project`* (it opens by asking what you'd like to work on), *build me slides on X*, *research-brief on Y*, or *publish something with here-now*."
+> "Installed the skills and three optional workers. **First time?** Run *`setup-workspace`* — it'll interview you and create your `CLAUDE.md` / `AGENTS.md` + `context/` + `projects/` for you. **Been here before?** Run *`setup-workspace`* again — it'll spot what's missing from your setup and fill just those gaps. Or try: *start a new project with `new-project`* (it opens by asking what you'd like to work on), *build me slides on X*, *research-brief on Y*, or *publish something with here-now*."
 
 Then four more things:
 
@@ -218,7 +180,7 @@ Then four more things:
 
 ## Runtime dependencies to mention
 
-- **Web search** must be enabled for `fact-checker`, `web-searcher`, `research-brief`, and `daily-brief` to verify/retrieve from the web. If it's off, they'll say so rather than invent.
+- **Web search** must be enabled for `fact-check`, `web-research`, `research-brief`, and `daily-brief` to verify/retrieve from the web. If it's off, they'll say so rather than invent.
 - **here-now** needs `curl`, `file`, and `jq` on PATH (standard on macOS/Linux).
 - **pdf-create** uses an already-installed Chrome/Edge; if none is found it falls back to "open the HTML and Cmd/Ctrl+P → Save as PDF" — no installs.
 - **browser-agent** needs Node.js plus a one-time browser download on first use — the skill (and `guides/browser-agent.md`) walks through it; nothing to do at install time.

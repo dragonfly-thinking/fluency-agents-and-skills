@@ -34,10 +34,7 @@ Keep it to one screen. Less is the point. Never auto-send, auto-archive, or take
 
 ## How to assemble it
 
-Delegate the research legs to subagents, then compose the three sections yourself:
-
-- **Vault Librarian** (subagent) — finds the user's tracked topics, ongoing projects, and anything flagged yesterday
-- **Web Searcher** (subagent) — fetches today's relevant news on those topics for the "one thing worth knowing" item
+Use [find-notes](../find-notes/SKILL.md) to locate relevant local context and [web-research](../web-research/SKILL.md) for the one research item. Use configured topics directly when already available. Search in the main conversation by default; broad file exploration or substantial independent research may be delegated under those skills' criteria. Compose the brief yourself from verified results.
 
 Read the calendar through an available connected calendar tool for the user's local day; include the time zone and report if calendar access is unavailable. For the inbox, use an available connected email tool and surface only messages needing a response. Do not assume these integrations use MCP or invent either section when access is missing.
 

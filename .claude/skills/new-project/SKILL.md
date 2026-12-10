@@ -152,7 +152,7 @@ Add a one-line entry to the router under a **Projects** / **My projects** sectio
 
 Close by offering, not doing. Present these as choices (AskUserQuestion if available):
 
-- **Flesh out the plan into milestones and tasks?** → the **`project-planner`** subagent,
+- **Flesh out the plan into milestones and tasks?** → the **`project-plan`** skill,
   pointed at the new `overview.md` / `plan.md`.
 - **Add the fuller project structure?** → the extras in Step 8.
 - Otherwise: *"You're set up. Open the folder and start — I'll keep `progress.md` current
@@ -170,7 +170,7 @@ to put in them. Mention they exist; don't pre-create them.
 ## Composition
 
 - **Before** (idea still vague): a proper scoping interview → a spec → scaffold from it.
-- **After** (need a real plan): `project-planner` subagent → milestones, tasks, estimates.
+- **After** (need a real plan): `project-plan` skill → milestones, tasks, estimates.
 - **No workspace yet:** `setup-workspace` → creates the router + `projects/`.
 
 `new-project` is the front door for new work: it helps find the project, then turns it

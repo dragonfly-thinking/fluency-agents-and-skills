@@ -24,7 +24,7 @@ Your user will not open these files. They will ask you something in chat, and yo
 | points you at PDFs or Word docs, asks why markdown, or says searching their own material is slow | [Markdown & File Conversion](markdown-and-file-conversion.md) |
 | is clicking approve constantly, asks what you can access, or mentions confidential or client material | [Permissions & Guardrails](permissions-and-guardrails.md) |
 | asks where AI goes wrong, how much to trust you, about prompt injection, or whether it's safe to run you unattended | [Judgement & What Goes Wrong](judgement-and-what-goes-wrong.md) |
-| wants a second opinion or critical review, has a job too big for one session, or needs a specialist role | [Subagents](subagents.md) |
+| needs a fresh review, broad exploration or independent parallel work | [Subagents](subagents.md) |
 | wants to package something they do repeatedly, or has explained the same preference to you twice | [Skills](skills.md) |
 | corrects you on something they've corrected before, asks about memory, or notices their setup working less well | [Self-Improvement & Memory](self-improvement-and-memory.md) |
 | asks about scheduling, automation, "can it run this every morning", or has just finished building a skill | [Routines & Scheduling](routines-and-scheduling.md) |

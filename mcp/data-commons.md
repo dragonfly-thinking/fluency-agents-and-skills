@@ -7,7 +7,7 @@ so they can ask for real statistics and get sourced numbers back.** *(Dataset an
 source counts verified 2026-07-27. Data Commons describes its own coverage in
 several different forms across its docs and blog; this is the figure settled on
 after checking them, and it is the one used consistently across this kit.)* This connects the `datacommons-mcp`
-server, which powers the **public statistics** lane of the `web-searcher` agent in
+server, which powers the **public statistics** lane of the `web-research` skill in
 this kit.
 
 **A free API key is required** (Step 2). The only other requirement is `uv`; if
@@ -149,7 +149,7 @@ current session.
 > broken is worse than no check — it manufactures false confidence. Always verify
 > with something only the tool could have produced.
 
-Once that passes, the `web-searcher` agent will also route statistics queries
+Once that passes, the `web-research` skill will also route statistics queries
 here automatically.
 
 ## Troubleshooting
@@ -180,8 +180,7 @@ read the real error:
   synced/git-tracked folder.
 - Good demo asks: unemployment by country, life expectancy comparisons,
   city-level census data, CO₂ emissions over time.
-- **Name it `datacommons`.** The `web-searcher` agent is wired to that exact
-  name — calling it `data-commons` breaks the integration silently.
+- **Use `datacommons` to match these setup examples.** The `web-research` skill inspects the actual connected tools; a different display name is not itself proof that the connection is broken.
 - **What the numbers are, and aren't.** Data Commons harmonises **180+ datasets
   from 85+ official sources** — genuinely broad, but not complete or uniform:
   - **Coverage is uneven and the maintainers say so** — some surveys are only

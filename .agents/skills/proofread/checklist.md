@@ -1,6 +1,6 @@
 # Proofread checklist
 
-What the writing-editor subagent checks on every invocation.
+Editing criteria for the proofread skill, whether used in the main conversation or by an optional reviewer.
 
 ## Grammar & mechanics
 - [ ] Typos and spelling

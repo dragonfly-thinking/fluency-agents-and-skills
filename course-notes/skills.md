@@ -10,11 +10,11 @@
 
 A **folder you read on demand**. Inside, a `SKILL.md` says what the job is, when to use it, and how they want it done. That's the whole requirement. Everything else — checklists, examples, reference files, scripts — is optional and loaded only when the instructions call for it.
 
-The distinction to give a user: **a subagent is a *specialist*; a skill is a *verb*** — "proofread this", "build me a deck", "run a premortem".
+The distinction to give a user: **a skill supplies a *method*; a subagent supplies a *separate worker*** — "proofread this", "build me a deck", "run a premortem".
 
 ## How you find them — worth explaining once
 
-This explains why a big library costs nothing, and users assume the opposite.
+This explains why unused skill bodies do not all occupy the conversation. Metadata still has a cost.
 
 **You pre-load only each skill's name and description** — a line or two each. When one looks relevant, *then* you load the full `SKILL.md` and whatever it points at.
 
@@ -23,7 +23,7 @@ True on both runtimes. OpenAI's documentation: *"ChatGPT and Codex start with ea
 Two consequences worth passing on:
 
 - **The description is the most important line in the file** — it's the entire basis on which a skill gets chosen. Write it as *when to use this*, not *what this is*. Fix theirs if it's the latter.
-- **A big library is cheap.** Twenty unused skills cost twenty lines, not twenty documents. Users worry about clutter; they needn't.
+- **A big library is cheap.** Unused skills contribute their descriptions rather than their full documents. Keep those descriptions short, distinct and accurate; a sprawling library can still make selection harder.
 
 Same mechanic drives [subagent](subagents.md) selection on Claude. Where a skill has to *sit* — and the trap that catches everyone — is [Where Things Live](where-things-live.md).
 
@@ -37,11 +37,11 @@ Same mechanic drives [subagent](subagents.md) selection on Claude. Where a skill
 
 ## Composition
 
-Skills can **dispatch subagents**, and subagents can invoke skills. That layering is where real capability sits.
+Skills can run directly, call other skills or organise separate workers. Subagents can use skills too.
 
-The clearest demonstration is already installed: run **`/proofread`**, then open its `SKILL.md` and show them it does **not** do the editing itself — it delegates to the **`writing-editor`** subagent, with an explicit instruction not to do the work directly. A skill as the procedure; a subagent as the worker.
+Run **`proofread`** and show its instructions: the main agent applies the editing method while retaining the user's voice and earlier corrections. Then show **`verify-work`**: a skill that organises fresh reviewers when checking a finished deliverable against its brief. The need for a separate context is the reason to delegate.
 
-**Then run the same piece without the skill and compare.** The contrast is the point, and it's the fastest way to make skills feel worth building.
+Compare a task with and without its skill to see whether the method improves the result. Do not turn every specialist capability into a permanent agent.
 
 ## Calling one
 
@@ -86,14 +86,18 @@ Add a **`gotchas.md`** inside the skill's folder — where you jot notes as you 
 
 ## What's installed
 
-Sixteen skills (fifteen on Codex, which brings its own `skill-creator`). Full table in the [repo README](../README.md). The ones to reach for:
+Twenty skills (nineteen on Codex, which brings its own `skill-creator`). Full table in the [repo README](../README.md). The ones to reach for:
 
 | Skill | What it does |
 |---|---|
 | **setup-workspace** | Interviews them and builds the orientation file, `context/` and `projects/` |
 | **new-project** | Interviews them, then scaffolds a tracked project — overview, plan, progress log |
-| **proofread** | Clarity / grammar / structure / tone, via `writing-editor` |
-| **critical-review** | Stress-tests an argument and fact-checks its claims, in parallel |
+| **proofread** | Clarity / grammar / structure / tone, directly in the main conversation |
+| **critical-review** | Challenges an argument; uses fresh reviewers when separation adds value |
+| **project-plan** | Milestones, dependencies, uncertainties and next action |
+| **web-research** | Retrieves and reads relevant web, academic and statistical evidence |
+| **fact-check** | Checks claims directly, with an optional separate audit worker |
+| **find-notes** | Direct file lookup, with an optional broad-search worker |
 | **verify-work** | Checks finished work against what was asked, using fresh adversarial subagents |
 | **convert-docs** | Word / PowerPoint / Excel / PDF / EPUB → clean markdown, locally |
 | **visual-explainer** | Turns content into a shareable HTML one-pager |
@@ -107,7 +111,7 @@ Sixteen skills (fifteen on Codex, which brings its own `skill-creator`). Full ta
 ## Do this
 
 - **Listen for the second repetition** and offer to package it. This is the main job here — users rarely propose it themselves.
-- **Run `/proofread` on their own writing, open the `SKILL.md` on screen, then run it again without the skill.** Best available demonstration of both skills and composition.
+- **Run `/proofread` on their own writing, open the `SKILL.md` on screen, then run it again without the skill.** Use `verify-work` separately to demonstrate a skill organising fresh reviewers.
 - **Check placement first** when `/` shows nothing.
 - **Intervene on one-skill-per-framework** before they build the second one.
 - **Offer to find and add their real examples** to any skill that produces documents.

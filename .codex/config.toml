@@ -1,58 +1,15 @@
-# Compatibility example: current clients discover named files in .codex/agents/.
-# The role registry below remains supported; merge it only if your client needs it.
-# Configure sandbox/network access on the parent session, with user approval.
-# Codex CLI configuration for the Fluency Agents and Skills kit.
-#
-# Enables the multi-agent / subagent system and registers the kit's six
-# specialist agents. Each role's persona lives in its own file under agents/
-# (referenced via config_file).
-#
-# Drop this `.codex/` folder at the root of your workspace, or merge these
-# blocks into your `~/.codex/config.toml` and copy the `agents/` folder beside
-# whichever config.toml you're using.
-#
-# In Codex, subagents are invoked EXPLICITLY (unlike Claude Code's auto-routing).
-# The critical-review and proofread skills spawn these by agent_role.
-
-[features]
-multi_agent = true
-
-# ─── Sandbox network access ──────────────────────────────────────────
-#
-# Codex's `workspace-write` sandbox blocks OUTBOUND NETWORK by default. The
-# web-searcher agent runs in that sandbox and calls out to OpenRouter, so this
-# line is required for its premium lanes to work at all. Without it the calls
-# fail as network errors, which is easy to mistake for a key problem.
-#
-# Measured on codex-cli 0.144.1: workspace-write alone → connection fails;
-# with the line below → succeeds. Keep it.
-[sandbox_workspace_write]
-network_access = true
-
-# ─── Subagent registry ──────────────────────────────────────────────
+# Optional compatibility registry for clients that need [agents.*] registrations.
+# Merge only missing roles after backing up the existing user config.
+# Never overwrite user settings or change network permissions during installation.
 
 [agents.critical_friend]
-description = "Stress-tests a draft argument by attacking its reasoning honestly — pushbacks, steel-manned counter-position, hidden assumptions, missing voices. Not a proofreader or fact-checker. Used by the critical-review skill."
+description = "Use only for a fresh, separately scoped reasoning review of a substantial argument or an explicitly independent critical review. Routine counterarguments use critical-review in the main conversation."
 config_file = "agents/critical-friend.toml"
 
 [agents.fact_checker]
-description = "Finds the verifiable factual and statistical claims in a draft and checks them against authoritative primary sources via web search. Returns per-claim verdicts. Used by the critical-review skill."
+description = "Use for an explicitly independent factual audit or a substantial pre-publication claim check. Ordinary one-claim checks use fact-check directly."
 config_file = "agents/fact-checker.toml"
 
-[agents.writing_editor]
-description = "Improves drafts for clarity, grammar, structure, and tone without replacing the user's voice. Returns a structured edit list plus a cleaned version. Used by the proofread skill."
-config_file = "agents/writing-editor.toml"
-
-# ─── Base starter-kit agents ─────────────────────────────────────────
-
 [agents.vault_librarian]
-description = "Finds files in the user's notes, drafts, and saved material. Returns paths and one-line descriptions. Use to preserve the parent agent's context window."
+description = "Use for broad discovery across many permitted files when exploration would crowd the main conversation. Known-file and small lookups use find-notes directly."
 config_file = "agents/vault-librarian.toml"
-
-[agents.web_searcher]
-description = "Goes out to the open web, reads relevant sources, returns a sourced answer with inline citations. Use when web information is required — addresses the query directly, with citations the parent/user can follow to go deeper."
-config_file = "agents/web-searcher.toml"
-
-[agents.project_planner]
-description = "Decomposes a goal into milestones, tasks, dependencies, and honest estimates. Output pastes cleanly into Things, Notion, Linear."
-config_file = "agents/project-planner.toml"

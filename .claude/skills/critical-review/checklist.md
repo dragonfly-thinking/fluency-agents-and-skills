@@ -1,6 +1,6 @@
 # Critical Review checklist
 
-What the two subagents check.
+The reasoning and factual lenses; use only the lenses relevant to the request.
 
 ## Critical Friend (argument lens)
 
@@ -21,7 +21,7 @@ What the two subagents check.
 - [ ] Are comparative claims using the right comparison group?
 - [ ] Are there claims that can't be verified — why not?
 
-## Boundaries (what neither subagent does)
+## Boundaries (what this review does not do)
 
 - Grammar and prose-level editing — handled by `proofread` skill
 - Rewriting the draft — that's the user's job

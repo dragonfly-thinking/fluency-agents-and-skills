@@ -142,7 +142,7 @@ Dull, and in practice the single most-used kind of instruction anyone writes. Th
   own scratchpad.
 - Give it a name I'd recognise in a month, not a generated one.
 - Real work gets a folder with an overview and a running progress log, so it survives a
-  new session. When you hand work to a subagent, tell it to document what it did there.
+  new session. Record useful delegated findings there; keep read-only reviewers and search workers read-only.
 - If you're not sure where something belongs, ask me before you write it.
 ```
 

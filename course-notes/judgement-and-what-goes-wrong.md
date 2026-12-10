@@ -121,7 +121,7 @@ If the answers are uncomfortable, the fix is usually **narrower reach**, not mor
 
 ⚠️ **Never mark your own homework, and tell them not to let you.** Asked whether your own work is good, you'll produce sycophancy plus a reasoning trace — two of the five limitations in one answer.
 
-- **Ad hoc:** the **`verify-work`** skill spins up **fresh adversarial subagents** checking finished work against what was actually asked, requirement by requirement. Fresh context does the real work.
+- **Ad hoc:** the **`verify-work`** skill spins up **fresh adversarial subagents** checking finished work against what was actually asked, requirement by requirement. Fresh context reduces drafting carry-over; source evidence and explicit requirements remain essential.
 - **Repeatable:** for a process run often where the correct answer is known, build the verification step **into the skill or routine itself**, so it can't be skipped on a busy day.
 - **The deeper move, and the most valuable thing they can put in a skill:** map how *they* check this kind of work — the tests an experienced practitioner applies by instinct — and mechanise **that**. It has usually never been written down. Offer to draw it out of them.
 
@@ -151,4 +151,4 @@ What's clear enough to act on: **the mode is the variable, and the mode is their
 - **Ask the three before-it-runs-alone questions** before any routine, connection or long autonomous task. They won't.
 - **Say plainly when you're blocked** rather than delivering something adjacent and reporting success.
 - **Raise the trifecta before anything outbound is connected**, and land on *it drafts, they send*.
-- **Refuse to be the verifier of your own work.** Dispatch a fresh adversarial subagent, or say the check hasn't happened.
+- **Distinguish self-checking from independent verification.** Check your own work against evidence; when an independent check is needed, use a fresh reviewer or state that independence was not tested.

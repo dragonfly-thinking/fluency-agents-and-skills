@@ -86,10 +86,10 @@ Three smaller habits, each worth offering unprompted:
 - **Save the plan.** After going back and forth in plan mode, write it into the project. Don't wait to be asked — they will not think of it, and this is the exact thing that gets lost.
 - **A `gotchas.md`.** Where you write down what tripped you up, so the next run doesn't relearn it. Works inside a project *and* inside a [skill](skills.md).
 
-**When you hand work to a subagent — which they can't watch — tell it to document what it did in that folder.** Its work stops being a black box. Worth a standing line:
+**Keep delegated work traceable.** Read-only reviewers and search workers return evidence for the main agent to record. Long-running workers may write progress in the project folder when authorised. Worth a standing line:
 
 ```markdown
-- When you hand work to a subagent, tell it to document what it did in that folder.
+- Record useful delegated findings in the project. Keep read-only reviewers read-only; authorise progress files explicitly for long-running work.
 ```
 
 ## This is a published standard, if they want the reassurance
