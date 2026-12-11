@@ -17,6 +17,10 @@ user took (or is taking) the course; this kit is what they walk away with.
 | `README.md` | The human-facing orientation — what everything is |
 | `AGENTS.md` | The install playbook — follow it when asked to set the kit up |
 
+## Maintaining the shared course exercises
+
+Maintain the [Briefing Adviser, handover and critical-review practice materials](course-notes/exercises/README.md) here. When an instructor changes one of them in the course, bring that change into these source files and update the course download, its practice pack and the matching on-page instructions together. Pin the course’s starter kit to the new source commit. From this repository, run the [course materials check](scripts/check-course-materials.py) with the course directory as its argument.
+
 ## If the user asks you to install or set this up
 
 **Read [`AGENTS.md`](AGENTS.md) and follow it — don't install from memory.** There is no safe

@@ -33,6 +33,7 @@ Your user will not open these files. They will ask you something in chat, and yo
 
 ## Also in this folder
 
+- **[Course exercises](exercises/README.md)** — the Briefing Adviser role and its two practice cases, the handover skill and the editable critical-review practice copy.
 - **[Snippets for your orientation file](agents-md-snippets.md)** — standing instructions for *their* orientation file. **Human-facing: these are lines they paste.** Offer them one at a time and append only on an explicit yes. Never paste the set in; never rewrite their file.
 - **[The checklist](../fluency-checklist.md)** (repo root) — what's worth setting up, written for you to work through *with* them. The live copy is at `~/.claude/fluency-checklist.md`. Tick what's already true before you offer anything.
 

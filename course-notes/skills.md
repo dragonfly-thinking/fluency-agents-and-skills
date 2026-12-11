@@ -12,6 +12,8 @@ A **folder you read on demand**. Inside, a `SKILL.md` says what the job is, when
 
 The distinction to give a user: **a skill supplies a *method*; a subagent supplies a *separate worker*** — "proofread this", "build me a deck", "run a premortem".
 
+Try the [Briefing Adviser exercise](exercises/README.md#briefing-adviser). Give the main agent one role and compare its choice of skill when you ask about the figures, the recommendation and the wording.
+
 ## How you find them — worth explaining once
 
 This explains why unused skill bodies do not all occupy the conversation. Metadata still has a cost.

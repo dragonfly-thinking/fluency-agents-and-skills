@@ -6,6 +6,8 @@ A **skill supplies a method**: instructions, examples and resources loaded when 
 
 **Fresh from the course?** After installing, your agent starts you a **checklist** at `~/.claude/fluency-checklist.md` (Codex: `~/.codex/fluency-checklist.md`) — the things in here that actually pay off, and which you've done. Ask it to work through the next one with you. Then browse [`course-notes/`](course-notes/) — the reference library, including [`agents-md-snippets.md`](course-notes/agents-md-snippets.md): standing instructions you paste into your orientation file once so you stop asking for the same things by hand.
 
+Try the [Briefing Adviser exercise](course-notes/exercises/README.md#briefing-adviser) in a fresh chat. Use a short proposal and its evidence to see how the same agent chooses among fact-checking, critical review and proofreading.
+
 ## Install (let your agent do it)
 
 No GitHub account needed — this page is public. Copy this page's link, paste it into Claude Code or Codex, and say:
