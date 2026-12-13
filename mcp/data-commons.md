@@ -45,6 +45,12 @@ on PATH, use the full path `~/.local/bin/uvx` wherever `uvx` appears below.
 Send the user to **https://apikeys.datacommons.org** — they sign in with Google,
 create a key for the **`api.datacommons.org`** domain, and copy it. Free; no card.
 
+**Keep the key out of this chat.** Do not ask the user to paste it here. Ask them
+to copy it and tell you when it is on their clipboard. The command in Step 3 reads
+it from the clipboard, and the fallbacks leave `THEIR-KEY` for the user to fill in
+themselves. If a key does
+reach the chat, have them delete it at the same page and create a new one.
+
 > ⚠️ **The domain must be `api.datacommons.org`, not `datacommons.org`.** The
 > server validates the key against `https://api.datacommons.org/...` at startup,
 > so a key scoped to the wrong domain fails with a 401 — which, inside Claude
@@ -59,8 +65,12 @@ key from the `DC_API_KEY` environment variable.
 **Preferred — use the CLI if it's available:**
 
 ```bash
-claude mcp add datacommons --scope user --env DC_API_KEY=THEIR-KEY -- uvx datacommons-mcp@latest serve stdio
+claude mcp add datacommons --scope user --env DC_API_KEY="$(pbpaste)" -- uvx datacommons-mcp@latest serve stdio
 ```
+
+`$(pbpaste)` reads the copied key from the macOS clipboard; the command prints the
+server it added and not the key. On Windows PowerShell use `$(Get-Clipboard)`, on
+Linux `$(wl-paste)` or `$(xclip -selection clipboard -o)`.
 
 **If you get `claude: command not found`**, first check the Claude Code desktop
 app's built-in terminal (Ctrl-`) — the desktop app ships the CLI, so `claude mcp
@@ -75,7 +85,8 @@ cp ~/.claude.json ~/.claude.json.bak
 ```
 
 Find the top-level `"mcpServers"` object (create it if it isn't there) and add
-this entry **without disturbing anything else in the file**:
+this entry **without disturbing anything else in the file**. Leave `THEIR-KEY`
+as a placeholder and have the user replace it in the file themselves:
 
 ```json
 "datacommons": {
@@ -104,7 +115,8 @@ of `✘ Failed to connect` for exactly the people using this fallback.
 ## Step 3 (Codex) — add the server
 
 Add the server to `~/.codex/config.toml`. Do **not** overwrite the file — append
-this block (create the section if it isn't there):
+this block (create the section if it isn't there). Leave `THEIR-KEY` as a placeholder and
+have the user replace it in the file themselves:
 
 ```toml
 [mcp_servers.datacommons]

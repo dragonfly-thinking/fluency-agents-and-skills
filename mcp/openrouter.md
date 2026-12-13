@@ -68,28 +68,30 @@ cp mcp/scripts/openrouter.py ~/.fluency/bin/openrouter.py
 
 Use the actual kit location if it differs. On an update, inspect an existing helper before copying: preserve a customised version, or back it up before adopting the kit version. Do not assume everything under `~/.fluency/` is disposable.
 
-Then save the key the user gives you — and **never echo it back afterwards**:
+Then save the key **without it passing through this chat**. Do not ask the user to paste it here. Ask them to copy the key in their browser and tell you when it is on their clipboard, then run this, which reads the clipboard straight into the key file:
 
 ```bash
-mkdir -p ~/.fluency && printf '%s' 'sk-or-THEIR-KEY' > ~/.fluency/openrouter.key && chmod 600 ~/.fluency/openrouter.key
+mkdir -p ~/.fluency && pbpaste > ~/.fluency/openrouter.key && chmod 600 ~/.fluency/openrouter.key
 ```
+
+`pbpaste` is macOS. On Linux use `wl-paste` or `xclip -selection clipboard -o` in its place. Confirm the save without printing the key: `wc -c < ~/.fluency/openrouter.key` should show about 70 or more characters. Never `cat` the file.
 
 > ⚠️ Never write the key into `CLAUDE.md` / `AGENTS.md`, a skill file, or any
 > file inside a synced or git-tracked folder. `~/.fluency/` is the one place it
 > lives.
 >
-> **And know where else it ends up.** If the user pastes the key into this chat,
-> it's saved in the session transcript on their machine and in their AI
-> provider's history. That's normal and usually fine — but it means the key is
-> only as private as their machine and their transcripts. Tell them: *if you ever
-> share a transcript, or the key stops feeling private, delete it at
-> https://openrouter.ai/keys and make a new one.* Rotation takes ten seconds and
-> costs nothing — that's more useful to know than another prohibition.
+> **If the key does reach this chat.** A key the user pastes here is saved in
+> the session transcript on their machine and in their AI provider's history, so
+> it is no longer private. Do not use it. Tell them to delete it at
+> https://openrouter.ai/keys, make a new one and copy it, then use the clipboard
+> step above. Rotation takes ten seconds and costs nothing.
 
 > **Windows:** the block above is macOS/Linux shell. In PowerShell the `chmod`
 > step doesn't exist, so the file-permission protection simply doesn't happen —
-> use WSL or Git Bash if you have it. Otherwise set the key as an environment
-> variable (`OPENROUTER_API_KEY`) instead; the script reads that first.
+> use WSL or Git Bash if you have it. Otherwise have the user set the key
+> themselves as an environment variable (`OPENROUTER_API_KEY`); the script reads
+> that first. In PowerShell, `Get-Clipboard` reads the copied key without it
+> appearing in this chat.
 
 ## Step 5 — Verify
 
