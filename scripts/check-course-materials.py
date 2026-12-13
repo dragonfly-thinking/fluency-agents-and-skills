@@ -64,6 +64,16 @@ def compare(course):
         for name in [*copies, *methods, "READ-ME.md"]:
             member = f"agents-practice-pack/{name}"
             check(archive.read(member) == (files / name).read_bytes(), member)
+        # The pack carries the practice skills and the Briefing Adviser worker in place, where Claude Code finds them.
+        in_place = {".claude/agents/briefing-adviser.md": adviser / "briefing-adviser.md"}
+        for skill in ("critical-review-practice", "handover"):
+            for source in (ROOT / EXERCISES / skill).rglob("*"):
+                if source.is_file():
+                    relative = source.relative_to(ROOT / EXERCISES).as_posix()
+                    in_place[f".claude/skills/{relative}"] = source.relative_to(ROOT)
+        for name, source in in_place.items():
+            member = f"agents-practice-pack/{name}"
+            check(archive.read(member) == (ROOT / source).read_bytes(), member)
 
     with ZipFile(files / "agent-starter-kit.zip") as archive:
         for directory in [EXERCISES, *(SKILLS / name for name in ADVISER_SKILLS)]:
@@ -73,13 +83,10 @@ def compare(course):
                     check(archive.read(member) == source.read_bytes(), member)
 
     role = (ROOT / copies["briefing-adviser.txt"]).read_text().rstrip("\n")
-    prompt = blocks["delegation", "steps"]["items"][0]["prompt"]
-    check(prompt == role or prompt.startswith(role + "\n\n"), "Subagents' inline Adviser instructions")
-    chooser = blocks["first-skill", "adviser-chooser"]["skills"]
-    check({s["id"] for s in chooser} == set(ADVISER_SKILLS), "Skills chooser methods")
-    for skill in chooser:
-        for name in skill["files"]:
-            check((ROOT / SKILLS / skill["id"] / name).is_file(), f"chooser: {skill['id']}/{name}")
+    check(blocks["delegation", "adviser-role"]["text"] == role, "Subagents' Adviser instructions for an ordinary chat")
+    worker = (ROOT / adviser / "briefing-adviser.md").read_text()
+    for skill in ADVISER_SKILLS:
+        check(f"  - {skill}\n" in worker, f"Briefing Adviser worker preloads {skill}")
     for page, block, method in (("first-skill", "full-skill-files", "critical-review"),
                                 ("delegation", "fact-method", "fact-check")):
         for item in blocks[page, block]["files"]:
@@ -98,4 +105,4 @@ if __name__ == "__main__":
         parser.exit(1, f"Cannot verify course materials: {exc}\n")
     if differences:
         parser.exit(1, "Course copies differ from the kit:\n  " + "\n  ".join(differences) + "\n")
-    print("The course instructions, chooser, skill files and downloadable copies match the kit.")
+    print("The course instructions, worker, skill files and downloadable copies match the kit.")

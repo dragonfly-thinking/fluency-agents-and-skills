@@ -8,7 +8,7 @@ A **skill supplies a method**: reusable instructions, examples and resources. A 
 
 Start with skills in the main conversation. Editing and planning often need the user's preferences, earlier decisions and ongoing back-and-forth. Moving them out can lose useful context and add handoffs.
 
-In the [Briefing Adviser exercise](exercises/README.md#briefing-adviser), give your main conversation the Adviser role. Ask it to check a claim, then explicitly ask for a separate fact-checker to consider the same evidence. Compare the source passages each worker uses.
+In the [Briefing Adviser exercise](exercises/README.md#briefing-adviser), run fact-check yourself in the main conversation. Then hand the whole question to the Briefing Adviser, a separate worker that carries three skills. Compare what you saw applied step by step with the one answer the worker brings back.
 
 ## When separation helps
 
