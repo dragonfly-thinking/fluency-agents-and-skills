@@ -18,9 +18,9 @@ Workers load the skill method instead of duplicating it in their TOMLs. Pass sou
 
 ## Installation and migration
 
-Follow the root [install playbook](../AGENTS.md). The installer copies complete directories, preserves customisations and archives recognised retired workers. Critical Friend is renamed `critical_reviewer` (file `critical-reviewer.toml`); the `critical-review` skill keeps its name. Writing Editor now lives in `proofread`, Project Planner in `project-plan`, and Web Searcher in `web-research`.
+Follow the root [install playbook](../AGENTS.md). The kit goes into the folder the user works in: skills in its `.agents/skills/`, workers in its `.codex/agents/`. The installer copies complete directories, preserves customisations and archives recognised retired workers. Critical Friend is renamed `critical_reviewer` (file `critical-reviewer.toml`); the `critical-review` skill keeps its name. Writing Editor now lives in `proofread`, Project Planner in `project-plan`, and Web Searcher in `web-research`.
 
-Current local clients discover `.agents/skills/` or `~/.agents/skills/` and named TOMLs under `.codex/agents/` or `~/.codex/agents/`. Verify the installed client. If it requires `[agents.*].config_file` registrations, merge missing entries from [config.toml](config.toml) after backing up the user's config. Do not copy it wholesale or change permissions. Parent-session permissions apply; an instruction to avoid edits is not a separate enforced sandbox.
+Current local clients discover `.agents/skills/` or `~/.agents/skills/` and named TOMLs under `.codex/agents/` or `~/.codex/agents/`. The kit uses the first of each pair; copies in the home folder come from an earlier or a global install. Verify the installed client. If it requires `[agents.*].config_file` registrations, merge missing entries from [config.toml](config.toml) after backing up the user's config. Do not copy it wholesale or change permissions. Parent-session permissions apply; an instruction to avoid edits is not a separate enforced sandbox.
 
 Ask for subagents explicitly or through applicable project/skill instructions. Use the runtime's available delegation tool and role names rather than assuming a particular tool parameter. If workers are unavailable, routine skills still run directly; state that independent review was not performed.
 

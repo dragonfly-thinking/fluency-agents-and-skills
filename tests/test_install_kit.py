@@ -1,6 +1,10 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -289,5 +293,97 @@ class InstallTests(unittest.TestCase):
     def test_config_absent_not_created(self):
         self.run_install('codex')
         self.assertFalse((self.home/'.codex/config.toml').exists())
+
+class FolderInstallTests(unittest.TestCase):
+    """Run the real command with a temporary home folder and a temporary user folder."""
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.base=Path(self.temp.name).resolve()
+        self.user_home,self.folder=self.base/'home',self.base/'home/Documents/AI-Workspace'
+        self.folder.mkdir(parents=True)
+        self.repo=SCRIPT.parents[1]
+
+    def put(self,path,text):
+        path.parent.mkdir(parents=True,exist_ok=True); path.write_text(text)
+
+    def run_command(self,*args,runtime='claude',script=SCRIPT):
+        env={**os.environ,'HOME':str(self.user_home),'USERPROFILE':str(self.user_home)}
+        return subprocess.run([sys.executable,str(script),'--runtime',runtime,*map(str,args)],env=env,capture_output=True,text=True)
+
+    def files(self,folder):
+        return sorted(p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file())
+
+    def test_a_destination_is_required(self):
+        result=self.run_command('--apply')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('--folder',result.stderr)
+        self.assertEqual(self.files(self.user_home),[])
+
+    def test_unsuitable_folders_are_refused(self):
+        kit_copy=self.user_home/'fluency-agents-and-skills'
+        shutil.copytree(self.repo/'scripts',kit_copy/'scripts')
+        (kit_copy/'course-notes').mkdir()
+        (self.user_home/'.claude/skills').mkdir(parents=True)
+        (self.base/'link-to-home').symlink_to(self.user_home,target_is_directory=True)
+        before=self.files(self.base)
+        for folder in (self.user_home,self.base,self.base/'link-to-home',self.user_home/'.claude',self.user_home/'.claude/skills',
+                       kit_copy,kit_copy/'course-notes',self.user_home/'not-there'):
+            with self.subTest(folder=folder):
+                result=self.run_command('--folder',folder,'--apply',script=kit_copy/'scripts/install-kit.py')
+                self.assertNotEqual(result.returncode,0)
+                self.assertIn('Stopped.',result.stderr)
+                self.assertEqual(self.files(self.base),before)
+
+    def test_everything_lands_in_the_folder(self):
+        for runtime,skills,agents in (('claude','.claude/skills','.claude/agents'),('codex','.agents/skills','.codex/agents')):
+            with self.subTest(runtime=runtime):
+                result=self.run_command('--folder',self.folder,'--apply',runtime=runtime)
+                self.assertEqual(result.returncode,0,result.stderr)
+                for kind in (skills,agents):
+                    expected=[p for p in self.files(self.repo/kind) if '__pycache__' not in p]
+                    self.assertEqual([p for p in self.files(self.folder/kind) if '__pycache__' not in p],expected)
+        outside=[p for p in self.files(self.user_home) if not p.startswith('Documents/AI-Workspace/')]
+        self.assertEqual(outside,[])
+
+    def test_global_copies_are_reported_and_left_alone(self):
+        shutil.copytree(self.repo/'.claude/skills/proofread',self.user_home/'.claude/skills/proofread')
+        self.put(self.user_home/'.claude/skills/slides/SKILL.md','my slides')
+        self.put(self.user_home/'.claude/skills/my-own/SKILL.md','not from the kit')
+        self.put(self.user_home/'.claude/agents/web-searcher.md','my searcher')
+        before={p:(self.user_home/p).read_bytes() for p in self.files(self.user_home)}
+        result=self.run_command('--folder',self.folder,'--apply')
+        reported=[line for line in result.stdout.splitlines() if line.startswith('GLOBAL COPY')]
+        self.assertEqual(sorted(reported),[
+            'GLOBAL COPY edited/unknown: ~/.claude/agents/web-searcher.md',
+            'GLOBAL COPY edited/unknown: ~/.claude/skills/slides',
+            'GLOBAL COPY unedited: ~/.claude/skills/proofread'])
+        self.assertEqual({p:(self.user_home/p).read_bytes() for p in before},before)
+        self.assertTrue((self.folder/'.claude/skills/slides/SKILL.md').is_file())
+
+    def test_edited_skill_in_the_folder_is_preserved(self):
+        self.run_command('--folder',self.folder,'--apply')
+        skill=self.folder/'.claude/skills/proofread/SKILL.md'
+        skill.write_text('my edit')
+        result=self.run_command('--folder',self.folder,'--apply')
+        self.assertEqual(skill.read_text(),'my edit')
+        self.assertIn('PRESERVED customised/unknown: .claude/skills/proofread',result.stdout)
+
+    def test_backups_in_the_folder_cannot_load_as_skills(self):
+        self.run_command('--folder',self.folder,'--apply')
+        skill=self.folder/'.claude/skills/proofread'
+        skill.joinpath('SKILL.md').write_text('an earlier release')
+        state=self.folder/'.fluency/install-manifests/claude.json'
+        installed=json.loads(state.read_text());installed['.claude/skills/proofread']=kit.fingerprint(skill)
+        state.write_text(json.dumps(installed))
+        self.run_command('--folder',self.folder,'--apply')
+        backups=[p for p in self.files(self.folder/'.fluency/backups') if p.endswith('/claude/skills/proofread/SKILL.md')]
+        self.assertEqual(len(backups),1)
+        self.assertFalse(any('/.claude/' in p for p in self.files(self.folder/'.fluency/backups')))
+
+    def test_global_install_only_when_asked_for(self):
+        result=self.run_command('--home',self.user_home,'--apply')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertTrue((self.user_home/'.claude/skills/proofread/SKILL.md').is_file())
+        self.assertNotIn('GLOBAL COPY',result.stdout)
 
 if __name__ == '__main__':unittest.main()

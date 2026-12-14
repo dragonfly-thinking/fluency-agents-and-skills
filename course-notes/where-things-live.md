@@ -12,13 +12,14 @@ Everything is a folder. Their workspace is a folder, a project is a folder, your
 
 - **Workspace, project and folder mean the same thing here.** When the interface says "working directory", *directory* means folder. Say so; the vocabulary alone blocks people.
 - **The apps are windows onto the same files.** Claude, Codex, their file explorer, a markdown editor — all looking at one folder on disk. **Their setup is not locked to one AI**; switching tools doesn't mean rebuilding. Users find this genuinely reassuring and rarely think to ask.
-- **Work stays on the machine it was made on** until they deliberately put it somewhere else. ⚠️ **Raise this before they change laptop, not after** — and note that their global `.claude`, `.codex` and `.agents/skills` folders are *not* included when they back up a project folder. That's the thing people lose. [`../guides/github-basics.md`](../guides/github-basics.md).
+- **Work stays on the machine it was made on** until they deliberately put it somewhere else. ⚠️ **Raise this before they change laptop, not after** — and note that the `.claude`, `.codex` and `.agents/skills` folders in their home folder are *not* included when they back up a project folder. That's the thing people lose. [`../guides/github-basics.md`](../guides/github-basics.md).
 
 ## The hidden dot-folders
 
-- Configuration lives in **`.claude`** and **`.codex`**; current local Codex skills live in **`.agents/skills`**. The leading dot makes them hidden — their file explorer won't show them without a settings change.
+- Configuration lives in **`.claude`** and **`.codex`**; current local Codex skills live in **`.agents/skills`**. The leading dot makes them hidden on a Mac: **Cmd+Shift+.** (full stop) shows them in Finder. Windows File Explorer normally shows them.
 - Hidden doesn't mean temporary. Permanent, theirs, editable like anything else.
-- **Don't send them hunting.** Just open it for them when they need it. Most editors won't show these folders either, which is why users think their subagent files don't exist.
+- **The kit's skills and agents are in these folders, inside the folder where they installed it.** They are there to be read and edited.
+- **Don't send them hunting.** Just open it for them when they need it. Some editors, Obsidian included, don't show these folders either, which is why users think their subagent files don't exist.
 
 ## Global and project — they stack
 
@@ -37,16 +38,26 @@ Everything is a folder. Their workspace is a folder, a project is a folder, your
 
 The analogy that lands: global is federal law, project is state law — except they mostly add up rather than compete.
 
+### When the same name is in both places
+
+Orientation files add together. Skills and subagents don't: if one name exists in both places, the agent picks.
+
+- **Claude Code skills:** the global copy is used, and the one in the folder is ignored.
+- **Claude Code subagents:** the copy in the folder is used.
+- **Codex skills:** both can appear in the list.
+
+So if a user edits a skill in their folder and nothing changes, look for a skill of the same name in `~/.claude/skills/`. Earlier versions of this kit installed there. [`AGENTS.md`](../AGENTS.md) explains how to move those copies safely.
+
 ## When a skill does not appear
 
 Check the active runtime, the skill's location and its `SKILL.md` metadata before moving files.
 
 - **Claude Code** and **Codex** discover project skills in parent directories up to the repository root. Starting in a repository subfolder can still load a root-level skill.
 - A skill in a folder **below** the starting directory is different. Claude can discover nested skills while working there; do not assume every runtime scans every child folder.
-- A global installation makes the kit available across local projects. Hosted sessions need their own supported installation route.
+- The kit works in the folder where it was installed. In another folder, install it there too. Hosted sessions need their own supported installation route.
 - Current local clients detect skill changes during a session. Claude also provides `/reload-skills`; restart when a change still does not appear. Worker configuration can have different reload rules, so verify workers separately.
 
-Sources: [Claude skill discovery and reloads](https://code.claude.com/docs/en/skills) · [Codex skill locations](https://learn.chatgpt.com/docs/build-skills).
+Sources: [Claude skill discovery, reloads and name clashes](https://code.claude.com/docs/en/skills) · [Claude subagent locations](https://code.claude.com/docs/en/sub-agents) · [Codex skill locations](https://learn.chatgpt.com/docs/build-skills).
 
 ## Two ways to lay out their work
 
@@ -86,5 +97,5 @@ The commonest complaint in a first week, and it's a real problem rather than a c
 - **When a user says you're ignoring instructions**, check which orientation files actually stack for the folder they're in, and tell them the order.
 - **Draw them the map** when they're lost: where the global config is, which orientation files exist and how they'd stack here, where skills and subagents are installed. Then say plainly whether anything is somewhere you wouldn't find it.
 - **Turn on the file panel for them** the first time they say they can't see anything. Don't wait to be asked.
-- **Raise the global configuration and `.agents/skills` backup gap** before a laptop change, not after.
+- **Raise the backup gap** before a laptop change, not after: the home folder's configuration is separate from a project backup, and a project backup has to include its hidden folders.
 - **Offer to restructure** if their folders are more than four deep or genuinely disorganised — and do the move yourself rather than describing it.

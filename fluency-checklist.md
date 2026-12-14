@@ -2,7 +2,7 @@
 
 **You are the user's agent. This is your working list of what's worth setting up for them from the AI Fluency kit, and what they've already got.** It is not a form for them to fill in; most of these items are things *you* do, with them, in a couple of minutes.
 
-This file in the repo is a **template**. The live copy is at `~/.claude/fluency-checklist.md` (or `~/.codex/`) — outside the kit folder, so updating the kit never wipes it.
+This file in the repo is a **template**. The live copy is `fluency-checklist.md` in the user's own folder — outside the kit's folder, so updating the kit never wipes it. The `guides/` and `course-notes/` files named below are in the kit's folder, normally `~/fluency-agents-and-skills/`.
 
 ---
 
@@ -15,7 +15,7 @@ This file in the repo is a **template**. The live copy is at `~/.claude/fluency-
 3. **Do it with them, don't assign it.** Almost everything here is you doing the work while they watch and steer. "Shall I set that up now?" beats "you should set that up."
 4. **Tick as you go**, and write a line under *Notes* saying what was actually done. Future sessions read that instead of asking again.
 5. **If they decline, drop it.** Don't re-offer the same item next session. Not every box needs ticking — someone who never publishes a webpage isn't behind.
-6. **Never replace an existing checklist.** If `~/.claude/fluency-checklist.md` already exists, leave it. If this template has items theirs doesn't, append just those, unticked. Their ticks and notes stay exactly as they are.
+6. **Never replace an existing checklist.** If their folder already has a `fluency-checklist.md`, leave it. If there is only an earlier one in `~/.claude/` or `~/.codex/`, copy that one into their folder. If this template has items theirs doesn't, append just those, unticked. Their ticks and notes stay exactly as they are.
 
 ---
 
@@ -42,7 +42,7 @@ This file in the repo is a **template**. The live copy is at `~/.claude/fluency-
 
 - [ ] **A routine scheduled from a skill they built** — not a fresh toy. Take the skill they made under *Use what's installed* and put it on a schedule: it proves that work was real, the routine has a job worth doing, and you're only debugging one new thing. (No skill of their own yet? `/proofread` or `/daily-brief` work fine.) Start with a **desktop scheduled task**: no GitHub, and it can see their real files. ⚠️ **On a desktop task, set permissions to auto**, or it starts and sits waiting for an approval that never comes. (Cloud routines don't prompt mid-run, so this trap is specific to the local option — which is the one you'll be recommending.)
 - [ ] **A `DESIGN.md` for how output should look** — their colours, fonts, layout preferences, and the things they never want. Same idea as the orientation file, pointed at visuals instead of behaviour. Offer it the first time they say an output looks generic; that's the moment it lands. [`course-notes/publishing-and-sharing.md`](course-notes/publishing-and-sharing.md).
-- [ ] **Workspace backed up** — [`guides/github-basics.md`](guides/github-basics.md). **Back up their `.claude` / `.codex` folder as well**: it holds their global orientation file, skills and settings, and backing up a project folder does *not* include it. This is what people lose when they change laptop.
+- [ ] **Workspace backed up** — [`guides/github-basics.md`](guides/github-basics.md). Check that the backup includes the hidden `.claude` / `.agents` / `.codex` folders inside it: that is where their skills and agents are. **Back up the `.claude` / `.codex` folder in their home folder as well**: it holds their global orientation file and settings, and backing up a project folder does *not* include it. This is what people lose when they change laptop.
 - [ ] **Something published** — take a document they care about, turn it into a page, hand them a link they can send someone. `here-now`. Usually the moment it clicks.
 
 ---

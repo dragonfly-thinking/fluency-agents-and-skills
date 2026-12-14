@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Preview or safely install the kit. Requires Python 3.11+. No network access."""
+"""Preview or safely install the kit into the folder you choose. No network access.
+
+Runs on Python 3.9+. Checking an existing Codex config.toml needs Python 3.11+.
+"""
 import argparse
 import copy
 from datetime import datetime, timezone
@@ -9,11 +12,18 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
-import tomllib
 
 RETIRED = ('writing-editor', 'project-planner', 'web-searcher', 'critical-friend')
 RENAMED_ROLES = {'critical_friend': 'critical_reviewer'}
 REGISTRY_HEADER = re.compile(r'(?m)^\[agents\.([A-Za-z0-9_]+)\][ \t]*(?:#[^\n]*)?\n')
+
+def load_toml(text):
+    # Imported here so that installs with no Codex config work before Python 3.11.
+    try:
+        import tomllib
+    except ModuleNotFoundError:
+        raise ValueError('Checking the existing Codex config needs Python 3.11 or later; no changes made') from None
+    return tomllib.loads(text)
 
 def blob(data):
     return hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
@@ -57,7 +67,7 @@ def registry_definition(runtime, role):
     path = runtime / 'agents' / (role.replace('_', '-') + '.toml')
     if not path.is_file():
         return None
-    definition = tomllib.loads(path.read_text())
+    definition = load_toml(path.read_text())
     return {'description': definition['description'],
             'config_file': 'agents/' + role.replace('_', '-') + '.toml'}
 
@@ -71,7 +81,7 @@ def known_stock(history, installed, relative, actual):
 
 def migrate_registry(text, history, runtime, protected_roles=()):
     """Change only exact stock tables; preserve custom roles and unrelated text."""
-    parsed = tomllib.loads(text)
+    parsed = load_toml(text)
     expected_config = copy.deepcopy(parsed)
     current = parsed.get('agents', {})
     changes = []
@@ -116,7 +126,7 @@ def migrate_registry(text, history, runtime, protected_roles=()):
         if replacement:
             expected_roles[target_role] = definition
         text = text[:match.start()] + replacement + text[cut:]
-    actual_config = tomllib.loads(text)
+    actual_config = load_toml(text)
     # Text editing must preserve every value outside the intended stock roles.
     # This also rejects apparent headers inside TOML multiline strings.
     for config in (expected_config, actual_config):
@@ -126,10 +136,43 @@ def migrate_registry(text, history, runtime, protected_roles=()):
         raise ValueError('Registry text is ambiguous; no files changed. Review the config manually before upgrading.')
     return text, changes
 
-def install(root, home, runtime, apply=False):
+def same_place(first, second):
+    # Compares real locations, so letter case and symlinks cannot hide a match.
+    return first.exists() and second.exists() and first.samefile(second)
+
+def check_folder(folder, root, user_home):
+    """Return the real path of the user's folder, or refuse an unsuitable one."""
+    if not folder.is_dir():
+        raise ValueError('Folder not found: ' + str(folder))
+    folder = folder.resolve()
+    if any(same_place(folder, place) for place in (user_home, *user_home.resolve().parents)):
+        raise ValueError('That is the home folder or a folder above it. Choose the folder the user works in')
+    settings = [user_home / name for name in ('.claude', '.codex', '.agents', '.fluency')]
+    for place in (root, *settings):
+        if any(same_place(parent, place) for parent in (folder, *folder.parents)):
+            raise ValueError('That is inside ' + str(place) + '. Choose the folder the user works in')
+    return folder
+
+def global_copies(user_home, runtime, sources, history):
+    """Report kit skills and workers in the user's home folder. Changes nothing."""
+    state = user_home / '.fluency/install-manifests' / (runtime + '.json')
+    installed = json.loads(state.read_text()) if state.is_file() else {}
+    log = []
+    for relative, wanted in sources.items():
+        path = user_home / relative
+        if not path.exists():
+            continue
+        actual = fingerprint(path)
+        unedited = actual is not None and (actual == wanted or known_stock(history, installed, relative, actual))
+        log.append('GLOBAL COPY ' + ('unedited' if unedited else 'edited/unknown') + ': ~/' + relative)
+    return log
+
+def install(root, home, runtime, apply=False, user_home=None):
+    """Install into home: the user's folder, or their home folder for a global install."""
     home = home.absolute()
+    user_home = home if user_home is None else user_home.absolute()
     if home.is_symlink():
-        raise ValueError('Selected home must not be a symlink')
+        raise ValueError('Selected destination must not be a symlink')
     history = [json.loads(path.read_text()) for path in sorted((root / 'scripts').glob('previous*kit.json'))]
     if not history:
         raise ValueError('No stock release manifests found')
@@ -150,7 +193,7 @@ def install(root, home, runtime, apply=False):
             protected_roles.update(known_roles | current_worker_roles)
         elif config.exists():
             config_text = config.read_text()
-            current_roles = tomllib.loads(config_text).get('agents', {})
+            current_roles = load_toml(config_text).get('agents', {})
             supported_roles = {match.group(1) for match in REGISTRY_HEADER.finditer(config_text)}
             for role in known_roles | current_worker_roles:
                 if role not in current_roles:
@@ -167,7 +210,7 @@ def install(root, home, runtime, apply=False):
                 if not isinstance(entry, dict) or not isinstance(entry.get('config_file'), str):
                     continue
                 raw = entry['config_file']
-                target = home / raw[2:] if raw.startswith('~/') else Path(raw)
+                target = user_home / raw[2:] if raw.startswith('~/') else Path(raw)
                 if not target.is_absolute():
                     target = config.parent / target
                 for name in (*RETIRED, *(role.replace('_', '-') for role in current_worker_roles)):
@@ -241,15 +284,21 @@ def install(root, home, runtime, apply=False):
             log.extend(changes)
             if updated != old:
                 pending.append(('config', updated, config, None))
-    # All planning and validation happens before writes. Backups are outside
-    # discovery folders. Nothing unrelated is copied, deleted or configured.
+    if not same_place(home, user_home):
+        named = {source.relative_to(root).as_posix(): fingerprint(source) for source in sources
+                 if source.is_file() or (source / 'SKILL.md').is_file()}
+        named.update({agents + '/' + name + suffix: None for name in RETIRED})
+        log.extend(global_copies(user_home, runtime, named, history))
+    # All planning and validation happens before writes. Nothing unrelated is
+    # copied, deleted or configured. Backups drop the leading dot (claude/skills,
+    # not .claude/skills) so that no app loads a backed-up skill from them.
     if apply:
         backup_root = home / '.fluency/backups' / ('kit-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
         if blocked_path(backup_root, home):
             raise ValueError('Backup path contains a symlink; no changes made')
         for kind, source, dest, wanted in pending:
             dest.parent.mkdir(parents=True, exist_ok=True)
-            backup = backup_root / dest.relative_to(home)
+            backup = backup_root / dest.relative_to(home).as_posix().lstrip('.')
             if dest.exists():
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 if kind == 'config':
@@ -287,12 +336,26 @@ def install(root, home, runtime, apply=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runtime', required=True, choices=['claude', 'codex'])
-    parser.add_argument('--home', type=Path, default=Path.home(), help='Target user home (also useful for isolated tests)')
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument('--folder', type=Path, help='The folder the user works in. The kit is installed there')
+    target.add_argument('--home', type=Path, help='The home folder, for a global install. Only when the user explicitly asks for the kit in every project')
     parser.add_argument('--apply', action='store_true', help='Apply the printed plan; otherwise preview only')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    for line in install(root, args.home, args.runtime, args.apply):
+    try:
+        if args.folder is not None:
+            user_home = Path.home()
+            destination = check_folder(args.folder, root, user_home)
+        else:
+            user_home, destination = None, args.home
+        log = install(root, destination, args.runtime, args.apply, user_home)
+    except ValueError as error:
+        raise SystemExit('Stopped. ' + str(error))
+    print('Destination: ' + str(destination))
+    for line in log:
         print(line)
+    if any(line.startswith('GLOBAL COPY') for line in log):
+        print('The kit is also installed globally. See "If the kit is already installed globally" in AGENTS.md.')
     print('Applied safe changes; review every PRESERVED item.' if args.apply else 'Preview only. Add --apply to install safe changes.')
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ user took (or is taking) the course; this kit is what they walk away with.
 |---|---|
 | `.claude/agents/` + `.claude/skills/` | The kit itself, Claude Code format (`.agents/skills/` and `.codex/agents/` provide Codex equivalents) |
 | `course-notes/` | The reference library — **14 topic modules**, start here when the user doesn't know what to do next. Organised by topic rather than by running order, because the order changes between deliveries. `course-notes/README.md` is the index; modules cross-reference each other by name |
-| `fluency-checklist.md` | Template for the user's progress checklist. Copied to `~/.claude/fluency-checklist.md` on install — **the copy there is the live one** |
+| `fluency-checklist.md` | Template for the user's progress checklist. Copied to the top of the user's folder on install — **the copy there is the live one** |
 | `course-notes/agents-md-snippets.md` | Standing instructions for the user's orientation file. **Offer these one at a time; never paste them in unasked** |
 | `guides/` | Plain-English how-tos (GitHub, file conversion, interface & settings, folder guardrails incl. the ready-made `guard-folders/` hook, phone, VS Code, browser automation) — written to be read by the user *or* followed by you on their behalf |
 | `mcp/` | Setup guides for external connections (e.g. `paper-search.md`) — written to be followed step-by-step by an agent on the user's behalf |
@@ -28,13 +28,15 @@ Maintain the [Briefing Adviser, handover and critical-review practice materials]
 over anything, handles a re-install without destroying their copy, and covers the Codex
 config merge. Copying the folders straight across skips all of that.
 
+The kit goes into the folder the user works in, not their home folder.
+
 It also covers verification, the here-now publish skill, and runtime dependencies.
 
 ## 🚫 What is never yours to overwrite
 
 The user built some of these themselves, often in a live session. Losing one is worse than
 anything this kit adds. **Never replace:** their `CLAUDE.md` / `AGENTS.md` orientation file ·
-their `~/.claude/fluency-checklist.md` · any skill they've tailored · their `~/.codex/config.toml`
+their `fluency-checklist.md` · any skill they've tailored · their Codex `config.toml`
 · anything else in their workspace.
 
 Snippets are **offered one at a time and appended on an explicit yes** — never pasted in as a
@@ -52,7 +54,7 @@ this repo (or with the installed copies), actively help the user tailor it:
   folder with a `SKILL.md` capturing how they like it done.
 - **Offer to personalise**: trim skills they never use, adjust a skill's defaults or voice
   to their work, add their examples to a skill's folder.
-- **When they're unsure what to do next**, read their `~/.claude/fluency-checklist.md`, tick
+- **When they're unsure what to do next**, read the `fluency-checklist.md` in their folder, tick
   anything already true, and offer **one** next item — then walk them through it. Don't present
   the whole list; that's the blank-page problem the checklist exists to avoid.
 - **If they ever mention sensitive folders or worry about what you can touch**, offer the

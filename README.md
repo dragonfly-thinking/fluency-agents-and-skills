@@ -4,19 +4,34 @@ Everything you take home from the Dragonfly Thinking **AI Fluency** course: the 
 
 A **skill supplies a method**: instructions, examples and resources loaded when needed. A **subagent supplies a separate worker** with its own context. Use skills for routine editing, planning and research; delegate when a fresh review, broad exploration or parallel work adds value. A subagent can use the same skills.
 
-**Fresh from the course?** After installing, your agent starts you a **checklist** at `~/.claude/fluency-checklist.md` (Codex: `~/.codex/fluency-checklist.md`) — the things in here that actually pay off, and which you've done. Ask it to work through the next one with you. Then browse [`course-notes/`](course-notes/) — the reference library, including [`agents-md-snippets.md`](course-notes/agents-md-snippets.md): standing instructions you paste into your orientation file once so you stop asking for the same things by hand.
+**Fresh from the course?** After installing, your agent starts you a **checklist**, `fluency-checklist.md`, in your folder — the things in here that actually pay off, and which you've done. Ask it to work through the next one with you. Then browse [`course-notes/`](course-notes/) — the reference library, including [`agents-md-snippets.md`](course-notes/agents-md-snippets.md): standing instructions you paste into your orientation file once so you stop asking for the same things by hand.
 
 Try the [Briefing Adviser exercise](course-notes/exercises/README.md#briefing-adviser). Use a short proposal and its evidence to see the difference between running one skill yourself and handing the whole question to a separate worker that carries three.
 
 ## Install (let your agent do it)
 
-No GitHub account needed — this page is public. Copy this page's link, paste it into Claude Code or Codex, and say:
+No GitHub account needed — this page is public. First, open the folder you want to work in, in Claude Code or Codex. Any folder of your own will do, such as `AI-Workspace` in your Documents. Then copy this page's link, paste it in, and say:
 
-> **"Read the AGENTS.md at this link and install the kit for me."**
+> **"Read the AGENTS.md at this link and install the kit in this folder."**
 
-Your agent does the rest: it downloads the kit, follows [`AGENTS.md`](AGENTS.md), and installs 20 skills and 3 optional workers (19 skills on Codex — Codex ships its own first-party skill-creator, so the kit doesn’t duplicate it) (Claude: `~/.claude/`; Codex skills: `~/.agents/skills/`, workers: `~/.codex/agents/`) so they're available in every session. When it's done, it'll tell you what to try first.
+Your agent does the rest: it downloads the kit, follows [`AGENTS.md`](AGENTS.md), and installs 20 skills and 3 optional workers (19 skills on Codex — Codex ships its own first-party skill-creator, so the kit doesn’t duplicate it) in the folder you have open. They're yours to read and edit: see [Where your skills and agents are](#where-your-skills-and-agents-are). When it's done, it'll tell you what to try first.
 
-Already downloaded the kit (the green **Code → Download ZIP** button)? Same idea — tell your agent: *"I've downloaded the fluency kit to my Downloads folder — install it for me."* (Took the course earlier and still have last time's copy? Just paste the link above instead — your agent grabs the current version, since the kit keeps improving.)
+Already downloaded the kit (the green **Code → Download ZIP** button)? Same idea — tell your agent: *"I've downloaded the fluency kit to my Downloads folder — install it in this folder."* (Took the course earlier and still have last time's copy? Just paste the link above instead — your agent grabs the current version, since the kit keeps improving.)
+
+### Where your skills and agents are
+
+Everything goes in the folder you had open:
+
+| | Claude Code | Codex |
+|---|---|---|
+| Skills | `.claude/skills/` | `.agents/skills/` |
+| Agents (workers) | `.claude/agents/` | `.codex/agents/` |
+| Your checklist | `fluency-checklist.md` | `fluency-checklist.md` |
+
+- **To see them:** on a Mac, folders that start with a dot are hidden. Press **Cmd+Shift+.** (full stop) in Finder to show them. Windows File Explorer normally shows them. Or ask your agent: *"open the proofread skill for me."*
+- **To change one:** edit its `SKILL.md`, or tell your agent what to change.
+- **Working in another folder?** The kit works in the folder where you installed it. Open the other folder and install it there too. Each folder has its own copies, so a change in one doesn't affect the others.
+- **Installed the kit before?** Earlier versions went into a hidden folder in your home folder, and Claude Code uses those copies of the skills first. Your agent will find them and ask before moving anything.
 
 ### Taking the AI Fluency · Agents course?
 
@@ -33,9 +48,9 @@ If you've installed before, this is safe to run again — and that's deliberate,
 **Your agent is instructed never to replace any of these:**
 
 - **Your `CLAUDE.md` / `AGENTS.md`** — the orientation file you built. Snippets from [`course-notes/agents-md-snippets.md`](course-notes/agents-md-snippets.md) are *offered* one at a time and added only if you say yes. Never pasted in wholesale, never rewritten.
-- **Your checklist** (`~/.claude/fluency-checklist.md`) — your ticks and notes stay; only genuinely new items get added.
+- **Your checklist** (`fluency-checklist.md`) — your ticks and notes stay; only genuinely new items get added.
 - **Any skill you've tailored** — it checks contents before copying and asks you about anything you've actually changed, offering to back yours up first.
-- **Your `~/.codex/config.toml`** — backed up, then merged. Never overwritten.
+- **Your Codex `config.toml`** — backed up, then merged. Never overwritten.
 - **Everything else in your workspace** — your `context/`, your projects, your files. Untouched.
 
 If you'd rather be certain, ask your agent to show you what it's about to change before it does anything.
@@ -43,11 +58,11 @@ If you'd rather be certain, ask your agent to show you what it's about to change
 <details>
 <summary>Prefer to use the terminal?</summary>
 
-From the downloaded repository, use Python 3.11 or later. Preview first, then apply:
+From the downloaded repository, use Python 3.9 or later (3.11 or later if your folder already has a `.codex/config.toml`). Put in the full path to your own folder. Preview first, then apply:
 
 ```bash
-python3 scripts/install-kit.py --runtime claude
-python3 scripts/install-kit.py --runtime claude --apply
+python3 scripts/install-kit.py --runtime claude --folder "/full/path/to/your/folder"
+python3 scripts/install-kit.py --runtime claude --folder "/full/path/to/your/folder" --apply
 # For Codex, use --runtime codex instead.
 ```
 
@@ -165,10 +180,10 @@ Once the kit is installed (see [Install](#install-let-your-agent-do-it) above), 
 - **First time?** Run **`setup-workspace`**. It'll interview you for ~5 minutes and create your personalised `CLAUDE.md` / `AGENTS.md` + `context/` + `projects/` *for you* — nothing to copy or save by hand. **Coming back after the course?** Run it again — it'll check what you've already got, fill in anything missing, and leave the rest alone. (If your workspace is already complete, it offers to add a project, refresh context, or add a guardrail instead.)
 - **Starting something new — or not sure what to start?** Run **`new-project`**. It opens by asking what you'd like to work on, helps you find the project if you want ideas, then scaffolds it as a tracked project (`overview.md` / `plan.md` / `progress.md`) so a future session can pick up exactly where you left off.
 - **Working on something concrete?** Invoke any skill on the real work — *"proofread this draft"*, *"build me slides on X"*, *"research-brief on Y"*, *"run a premortem on this plan"*, *"publish this with here-now"*.
-- **Anything on your computer agents should never touch?** Client files, HR records, personal folders — say *"read `guides/guard-folders/README.md` and set up the folder guard for me"* to set up and test access restrictions. The included hook catches plainly written paths; it is not a security boundary. Use enforced runtime controls or OS separation for sensitive material.
+- **Anything on your computer agents should never touch?** Client files, HR records, personal folders — say *"read `guides/guard-folders/README.md` in the fluency kit and set up the folder guard for me"* to set up and test access restrictions. The included hook catches plainly written paths; it is not a security boundary. Use enforced runtime controls or OS separation for sensitive material.
 - **Not sure what to do with any of this?** Paste this into your agent:
 
-> *Read the course notes in `course-notes/`, then look at what's actually set up on my computer. What am I not using yet? Suggest three things worth putting into action this week — and walk me through the first one.*
+> *Read the course notes in `~/fluency-agents-and-skills/course-notes/`, then look at what's actually set up on my computer. What am I not using yet? Suggest three things worth putting into action this week — and walk me through the first one.*
 
 ## Make it yours
 

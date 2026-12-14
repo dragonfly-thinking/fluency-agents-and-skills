@@ -284,11 +284,12 @@ version of the idea — why a file beats a chat as memory — is in
 ```markdown
 ## Backup
 - At the end of a work session, offer to commit and push the day's changes with a clear message.
+- Include the hidden `.claude`, `.agents` and `.codex` folders in my project: they hold my skills and agents.
 - Remind me monthly that my `~/.claude` (or `~/.codex`) folder needs backing up too — it holds
-  my orientation file, skills and settings, and a project backup doesn't include it.
+  my global orientation file and settings, and a project backup doesn't include it.
 ```
 
-That second line is the one people find out about the hard way, usually while setting up a new machine. Setup is in [`../guides/github-basics.md`](../guides/github-basics.md).
+That last line is the one people find out about the hard way, usually while setting up a new machine. Setup is in [`../guides/github-basics.md`](../guides/github-basics.md).
 
 ---
 
