@@ -35,6 +35,8 @@ If you are ever unsure whether a file is theirs or ours: **it's theirs.** Ask.
 
 The repo ships `.claude/` for Claude agents/skills, `.agents/skills/` for current local Codex skills, and `.codex/agents/` for Codex agents. Install the matching runtime files. The repo also carries `course-notes/` (the reference library — 14 topic modules organised by subject rather than by running order, plus `agents-md-snippets.md`, standing instructions for their orientation file), `guides/` (plain-English how-tos: GitHub, file conversion, folder guardrails, phone, VS Code, browser automation), and `mcp/` (external-connection setup guides) — these stay in the repo rather than being installed; see the wrap-up step.
 
+The repo also carries `practice/agents-course/`, the practice files for the AI Fluency · Agents course. They are **not** part of the install. They go into the user's own course folder, and only when the user asks: see *Agents course practice files* below.
+
 **One file *is* copied out of the repo:** `fluency-checklist.md` → `~/.claude/fluency-checklist.md` (or `~/.codex/`). It lives outside the kit folder deliberately, so updating the kit never wipes the user's progress. See the wrap-up step for the copy rule.
 
 ---
@@ -138,6 +140,33 @@ Skills go in `~/.agents/skills/`; named worker TOMLs in `~/.codex/agents/`. Chec
 Run a short `project-plan` or `proofread` task, then a bounded `critical_reviewer` or `fact_checker` task with its method available. If separate execution is unavailable, direct skills should still work; label any review as same-context. Hosted Work has its own skill/plugin install route, so a local copy does not prove hosted availability.
 
 If retrieval fails, distinguish a missing tool, network denial and authentication failure. Use available permitted tools or report the limit; do not silently change network permissions.
+
+## Agents course practice files
+
+People taking the **AI Fluency · Agents** course will ask you to "add the Agents course practice files to this folder". The files are in `practice/agents-course/`: about thirty fictional emails, notes and records, a `READ-ME.md` that says which lesson uses which file, two practice skills (`critical-review-practice` and `handover`) and one subagent (`briefing-adviser`). The skills and the subagent sit in a hidden `.claude` folder inside it, so Claude Code finds them whenever the course folder is open.
+
+This is a copy into the folder the user has open. It is not the install above, and you do not need to run the installer again for it.
+
+1. **Get a current copy of the kit.** A copy downloaded before 14 December 2026 has no `practice/` folder. Use Step 0 to fetch the current version. If `practice/agents-course/READ-ME.md` is already on disk, use what is there.
+2. **Check the destination.** It is the folder this session is open in, normally the course folder the user made in Documents, such as `AI-Workspace`. If the session is open in the home folder, in `~/fluency-agents-and-skills` or in `~/.claude`, stop and ask which folder they use for the course.
+3. **Copy everything, hidden `.claude` folder included, and overwrite nothing.** A file that already exists in the destination is the user's: leave it. Run from the destination folder:
+
+   ```bash
+   # macOS and Linux. -n skips files that already exist; cp may then report exit code 1, which is expected.
+   cp -Rn ~/fluency-agents-and-skills/practice/agents-course/. .
+   ```
+
+   ```powershell
+   # Windows PowerShell. /XC /XN /XO skip every file that already exists; an exit code below 8 is success.
+   robocopy "$HOME\fluency-agents-and-skills\practice\agents-course" . /E /XC /XN /XO
+   ```
+
+4. **Confirm what arrived.** Check that these exist in the destination: `READ-ME.md`, `.claude/skills/critical-review-practice/SKILL.md`, `.claude/skills/handover/SKILL.md` and `.claude/agents/briefing-adviser.md`. Tell the user how many files were added and name any you left alone because a file of that name was already there.
+5. **Tell them to start a new session in the same folder.** The two practice skills and the Briefing Adviser load when a session starts. Then stop. Do not run `setup-workspace`, do not write to their `CLAUDE.md`, and do not start an exercise: the course does each of those in its own lesson.
+
+The Briefing Adviser uses the installed `fact-check`, `critical-review` and `proofread` skills. If the kit is not installed yet, say so and offer the install above.
+
+---
 
 ## The here-now skill (special)
 

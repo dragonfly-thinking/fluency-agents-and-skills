@@ -18,6 +18,14 @@ Your agent does the rest: it downloads the kit, follows [`AGENTS.md`](AGENTS.md)
 
 Already downloaded the kit (the green **Code → Download ZIP** button)? Same idea — tell your agent: *"I've downloaded the fluency kit to my Downloads folder — install it for me."* (Took the course earlier and still have last time's copy? Just paste the link above instead — your agent grabs the current version, since the kit keeps improving.)
 
+### Taking the AI Fluency · Agents course?
+
+The lessons use a set of fictional practice files, two practice skills and a subagent called the Briefing Adviser. Open your course folder in Claude Code and say:
+
+> **"Read the AGENTS.md at this link and add the Agents course practice files to this folder."**
+
+Your agent copies them from [`practice/agents-course/`](practice/agents-course/) into the folder you have open and leaves anything already there unchanged. Start a new session in that folder afterwards. [`READ-ME.md`](practice/agents-course/READ-ME.md) says which lesson uses which file.
+
 ### Installing again? Nothing of yours gets overwritten
 
 If you've installed before, this is safe to run again — and that's deliberate, because the kit keeps improving and re-installing is how you get the improvements.
@@ -135,6 +143,7 @@ Short how-tos for the questions that came up most in the course — written so y
 | `tests/` | Installer and catalogue consistency tests (`python3 -m unittest discover -s tests`) |
 | `fluency-checklist.md` | Progress template; installed live copies are preserved |
 | `course-notes/` | 14 topic modules plus standing-instruction snippets |
+| `practice/agents-course/` | Practice files, two practice skills and the Briefing Adviser for the AI Fluency · Agents course |
 | `guides/` and `mcp/` | Practical guides and external-connection setup |
 
 ## Claude Code vs. Codex

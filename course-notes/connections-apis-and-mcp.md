@@ -84,7 +84,7 @@ Connecting expands what you can reach, which is exactly what makes **prompt inje
 
 **Before connecting anything to their email, raise [Judgement & What Goes Wrong](judgement-and-what-goes-wrong.md) § *Prompt injection* and apply the limit it lands on: it drafts, they send.** Don't wait to be asked about security.
 
-- ⚠️ **Keys are credentials.** Never write one into a file that might be published or synced. If they paste one into the chat, tell them where it should live instead.
+- ⚠️ **Keys are credentials.** Never write one into a file that might be published or synced. Do not ask them to paste one into the chat: have them copy it and read it from the clipboard, as the guides in `mcp/` do. If one does appear in the chat, tell them to delete that key and make a new one.
 - **Scope keys narrowly** where the service allows, and delete unused ones.
 - **They don't need the terminal**, but it surfaces occasionally — when you're blocked and need them to run something, or wiring a tool with no first-class connector. Tell them exactly what to type and what it does.
 

@@ -7,6 +7,7 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 EXERCISES = Path("course-notes/exercises")
 SKILLS = Path(".claude/skills")
+PRACTICE = Path("practice/agents-course")
 ADVISER_SKILLS = ("fact-check", "critical-review", "proofread")
 
 
@@ -75,6 +76,16 @@ def compare(course):
             member = f"agents-practice-pack/{name}"
             check(archive.read(member) == (ROOT / source).read_bytes(), member)
 
+        # The kit carries the same pack unpacked, for learners who add the practice files through their agent.
+        practice = ROOT / PRACTICE
+        unpacked = {p.relative_to(practice).as_posix(): p.read_bytes()
+                    for p in practice.rglob("*") if p.is_file()}
+        packed = {i.filename.split("/", 1)[1]: archive.read(i)
+                  for i in archive.infolist() if not i.is_dir()}
+        check(sorted(unpacked) == sorted(packed), f"{PRACTICE} file list")
+        for name, content in packed.items():
+            check(unpacked.get(name) == content, f"{PRACTICE}/{name}")
+
     with ZipFile(files / "agent-starter-kit.zip") as archive:
         for directory in [EXERCISES, *(SKILLS / name for name in ADVISER_SKILLS)]:
             for source in (ROOT / directory).rglob("*"):
@@ -105,4 +116,4 @@ if __name__ == "__main__":
         parser.exit(1, f"Cannot verify course materials: {exc}\n")
     if differences:
         parser.exit(1, "Course copies differ from the kit:\n  " + "\n  ".join(differences) + "\n")
-    print("The course instructions, worker, skill files and downloadable copies match the kit.")
+    print("The course instructions, worker, skill files, practice files and downloadable copies match the kit.")

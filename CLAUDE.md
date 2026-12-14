@@ -19,7 +19,7 @@ user took (or is taking) the course; this kit is what they walk away with.
 
 ## Maintaining the shared course exercises
 
-Maintain the [Briefing Adviser, handover and critical-review practice materials](course-notes/exercises/README.md) here. When an instructor changes one of them in the course, bring that change into these source files and update the course download, its practice pack and the matching on-page instructions together. Pin the course’s starter kit to the new source commit. From this repository, run the [course materials check](scripts/check-course-materials.py) with the course directory as its argument.
+Maintain the [Briefing Adviser, handover and critical-review practice materials](course-notes/exercises/README.md) here. When an instructor changes one of them in the course, bring that change into these source files and update the course download, its practice pack and the matching on-page instructions together. Pin the course’s starter kit to the new source commit. `practice/agents-course/` is the course practice pack unpacked: when the pack changes in the course, replace this folder with the new pack’s contents. From this repository, run the [course materials check](scripts/check-course-materials.py) with the course directory as its argument.
 
 ## If the user asks you to install or set this up
 
