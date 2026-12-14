@@ -1,6 +1,6 @@
 # Install guide — for the agent
 
-**You are an AI coding agent (Claude Code or Codex). The user has asked you to set up this kit. Follow the steps for the user's runtime below.** This installs 20 skills (19 for Codex) and 3 optional workers into **the folder the user has open**, where they can see the files and edit them. Do not install into their home folder (`~/.claude/`, `~/.agents/` or `~/.codex/`) unless they explicitly ask for the kit in every project.
+**You are an AI coding agent (Claude Code or Codex). The user has asked you to set up this kit. Follow the steps for the user's runtime below.** This installs 21 skills (20 for Codex) and 4 optional workers into **the folder the user has open**, where they can see the files and edit them. Do not install into their home folder (`~/.claude/`, `~/.agents/` or `~/.codex/`) unless they explicitly ask for the kit in every project.
 
 If you don't know which runtime you're in: you're **Claude Code** if you read `CLAUDE.md` and use `.claude/`; you're **Codex** if you read `AGENTS.md` and use `.codex/`. If unsure, ask the user.
 
@@ -28,8 +28,8 @@ If you are ever unsure whether a file is theirs or ours: **it's theirs.** Ask.
 
 ## What gets installed
 
-- **3 optional workers:** `critical-reviewer`, `fact-checker`, `vault-librarian`.
-- **20 skills** on Claude and **19** on Codex: all listed in [README.md](README.md). The four additions are `project-plan`, `web-research`, `fact-check` and `find-notes`; Codex uses its own skill creator.
+- **4 optional workers:** `critical-reviewer`, `fact-checker`, `vault-librarian`, `briefing-adviser`.
+- **21 skills** on Claude and **20** on Codex: all listed in [README.md](README.md). Later additions are `project-plan`, `web-research`, `fact-check`, `find-notes` and `handover`; Codex uses its own skill creator.
 - `critical-friend` is renamed `critical-reviewer` (`critical_friend` → `critical_reviewer` in Codex); the method stays `critical-review`.
 - The former `writing-editor`, `project-planner` and `web-searcher` workers are retired. Their methods now run through skills. Existing user customisations must be preserved during migration.
 
@@ -155,7 +155,7 @@ python3 scripts/install-kit.py --runtime claude --folder "/full/path/to/their/fo
 
 Only when the user explicitly asks for the kit in every project, use `--home "$HOME"` in place of `--folder`. Tell them the files will then be in a hidden folder in their home folder.
 
-The script installs complete skill directories and three optional worker files. It compares content with the last recorded installation or the recognised previous-release stock manifests. Recognised stock updates are backed up under `.fluency/backups/` in the user's folder, where no app loads them as skills; identical files stay unchanged. It records successful copies under `.fluency/install-manifests/` in the same folder for future updates. It never copies this repo's orientation files into the user's setup.
+The script installs complete skill directories and four optional worker files. It compares content with the last recorded installation or the recognised previous-release stock manifests. Recognised stock updates are backed up under `.fluency/backups/` in the user's folder, where no app loads them as skills; identical files stay unchanged. It records successful copies under `.fluency/install-manifests/` in the same folder for future updates. It never copies this repo's orientation files into the user's setup.
 
 **Read every PRESERVED result.** Customised/unknown skills, workers and symlinks stay untouched. Install all safe items, then explain only the unresolved items. Offer to keep theirs, show the difference, or back up and adopt/merge the kit version. Do not call a partly migrated installation fully updated. In particular, an old customised `proofread` or `research-brief` may still force delegation, or a retained legacy worker may still auto-route. Do not delete it silently.
 
@@ -175,7 +175,7 @@ Earlier versions of this kit installed into the home folder. The installer lists
 
 1. Run the preview and note every `GLOBAL COPY` line.
 2. Deal with each one marked `edited/unknown` before you apply:
-   - **A skill, or one of the three current workers:** show the user what differs from the kit's version. Say that keeping theirs means missing the kit's newer changes to it. Ask whether to use their version, the kit's version, or the kit's version with their changes added. If the folder already has its own copy, show that too and ask which to keep.
+   - **A skill, or one of the current workers:** show the user what differs from the kit's version. Say that keeping theirs means missing the kit's newer changes to it. Ask whether to use their version, the kit's version, or the kit's version with their changes added. If the folder already has its own copy, show that too and ask which to keep.
    - **A retired worker** (`writing-editor`, `project-planner`, `web-searcher` or `critical-friend`): there is no current kit version to compare. Do not copy it into the folder unless the user asks to keep using it. Offer to add their changes to the skill that replaced it: `proofread`, `project-plan`, `web-research` or `critical-review`.
    - Put the version they chose in the folder. The installer then reports it as PRESERVED. They have already decided, so do not ask about it again.
 3. Apply the folder install.
@@ -201,7 +201,7 @@ Do not install a new runtime without permission. Use the same destinations in th
 
 ### Claude Code verification
 
-Skills go in `.claude/skills/` and workers in `.claude/agents/`, inside the user's folder. In a fresh session opened in that folder, confirm the expected skills appear and `/agents` lists the three optional workers. Run a short `proofread` task directly, then an explicitly independent critical review. Confirm the reviewer actually used a separate context and loaded its skill. File copying alone is not runtime verification.
+Skills go in `.claude/skills/` and workers in `.claude/agents/`, inside the user's folder. In a fresh session opened in that folder, confirm the expected skills appear and `/agents` lists the four optional workers. Run a short `proofread` task directly, then an explicitly independent critical review. Confirm the reviewer actually used a separate context and loaded its skill. File copying alone is not runtime verification.
 
 ### Codex verification
 
@@ -213,13 +213,13 @@ If retrieval fails, distinguish a missing tool, network denial and authenticatio
 
 ## Agents course practice files
 
-People taking the **AI Fluency · Agents** course will ask you to "add the Agents course practice files to this folder". The files are in `practice/agents-course/`: about thirty fictional emails, notes and records, a `READ-ME.md` that says which lesson uses which file, two practice skills (`critical-review-practice` and `handover`) and one subagent (`briefing-adviser`). The skills and the subagent sit in a hidden `.claude` folder inside it, so Claude Code finds them whenever the course folder is open.
+People taking the **AI Fluency · Agents** course will ask you to "add the Agents course practice files to this folder". The files are in `practice/agents-course/`: about 25 fictional emails, notes and records, and a `READ-ME.md` that says which lesson uses which file. The lessons also use the kit's skills and its `briefing-adviser` worker, so the kit needs to be installed in the same folder.
 
-This is a copy into the folder the user has open. It is not the install above, and you do not need to run the installer again for it.
+This is a copy into the folder the user has open. It is separate from the install above.
 
 1. **Get a current copy of the kit.** A copy downloaded before 14 December 2026 has no `practice/` folder. Use Step 0 to fetch the current version. If `practice/agents-course/READ-ME.md` is already on disk, use what is there.
 2. **Check the destination.** It is the folder this session is open in, normally the course folder the user made in Documents, such as `AI-Workspace`. If the session is open in the home folder, in `~/fluency-agents-and-skills` or in `~/.claude`, stop and ask which folder they use for the course.
-3. **Copy everything, hidden `.claude` folder included, and overwrite nothing.** A file that already exists in the destination is the user's: leave it. Run from the destination folder:
+3. **Copy everything and overwrite nothing.** A file that already exists in the destination is the user's: leave it. Run from the destination folder:
 
    ```bash
    # macOS and Linux. -n skips files that already exist; cp may then report exit code 1, which is expected.
@@ -231,10 +231,9 @@ This is a copy into the folder the user has open. It is not the install above, a
    robocopy "$HOME\fluency-agents-and-skills\practice\agents-course" . /E /XC /XN /XO
    ```
 
-4. **Confirm what arrived.** Check that these exist in the destination: `READ-ME.md`, `.claude/skills/critical-review-practice/SKILL.md`, `.claude/skills/handover/SKILL.md` and `.claude/agents/briefing-adviser.md`. Tell the user how many files were added and name any you left alone because a file of that name was already there.
-5. **Tell them to start a new session in the same folder.** The two practice skills and the Briefing Adviser load when a session starts. Then stop. Do not run `setup-workspace`, do not write to their `CLAUDE.md`, and do not start an exercise: the course does each of those in its own lesson.
-
-The Briefing Adviser uses the kit's `fact-check`, `critical-review` and `proofread` skills, so the kit needs to be installed in the same folder. If it is not, say so and offer the install above.
+4. **Confirm what arrived.** Check that `READ-ME.md` is in the destination. Tell the user how many files were added and name any you left alone because a file of that name was already there.
+5. **Check that the kit is there too.** Look in the same folder for `.claude/skills/handover/SKILL.md` and `.claude/agents/briefing-adviser.md`. If either is missing, the kit is not installed in this folder or is an older version. Say so and offer the install above, which keeps anything they have edited. After an install, tell them to start a new session in the folder.
+6. **Then stop.** Do not run `setup-workspace`, do not write to their `CLAUDE.md`, and do not start an exercise: the course does each of those in its own lesson.
 
 ---
 
@@ -254,7 +253,7 @@ No API key is needed for anonymous publishing (check the returned expiry; anonym
 
 The checks above need a new session. If you cannot open one, say that the files are in place but you have not seen them load. Then tell the user what you did and give them something to try:
 
-> "Installed the skills and three optional workers in *[full path to their folder]*. **Start a new session in that folder to use them.** They're yours to read and edit: the skills are in `.claude/skills/` and the workers in `.claude/agents/`. **First time?** Run *`setup-workspace`* — it'll interview you and create your `CLAUDE.md` / `AGENTS.md` + `context/` + `projects/` for you. **Been here before?** Run *`setup-workspace`* again — it'll spot what's missing from your setup and fill just those gaps. Or try: *start a new project with `new-project`* (it opens by asking what you'd like to work on), *build me slides on X*, *research-brief on Y*, or *publish something with here-now*."
+> "Installed the skills and four optional workers in *[full path to their folder]*. **Start a new session in that folder to use them.** They're yours to read and edit: the skills are in `.claude/skills/` and the workers in `.claude/agents/`. **First time?** Run *`setup-workspace`* — it'll interview you and create your `CLAUDE.md` / `AGENTS.md` + `context/` + `projects/` for you. **Been here before?** Run *`setup-workspace`* again — it'll spot what's missing from your setup and fill just those gaps. Or try: *start a new project with `new-project`* (it opens by asking what you'd like to work on), *build me slides on X*, *research-brief on Y*, or *publish something with here-now*."
 
 For Codex, name `.agents/skills/` and `.codex/agents/` instead.
 

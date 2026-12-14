@@ -12,7 +12,7 @@ A **folder you read on demand**. Inside, a `SKILL.md` says what the job is, when
 
 The distinction to give a user: **a skill supplies a *method*; a subagent supplies a *separate worker*** — "proofread this", "build me a deck", "run a premortem".
 
-Try the [Briefing Adviser exercise](exercises/README.md#briefing-adviser). Run one skill yourself, then watch a separate worker combine three: one for the figures, one for the reasoning and one for the wording.
+Try the [Briefing Adviser exercise](subagents.md#try-it-the-briefing-adviser). Run one skill yourself, then watch a separate worker combine three: one for the figures, one for the reasoning and one for the wording.
 
 ## How you find them — worth explaining once
 
@@ -88,7 +88,7 @@ Add a **`gotchas.md`** inside the skill's folder — where you jot notes as you 
 
 ## What's installed
 
-Twenty skills (nineteen on Codex, which brings its own `skill-creator`). Slash-command examples here use Claude Code syntax; use the equivalent selector above in other runtimes. Full table in the [repo README](../README.md). The ones to reach for:
+Twenty-one skills (twenty on Codex, which brings its own `skill-creator`). Slash-command examples here use Claude Code syntax; use the equivalent selector above in other runtimes. Full table in the [repo README](../README.md). The ones to reach for:
 
 | Skill | What it does |
 |---|---|
@@ -105,6 +105,7 @@ Twenty skills (nineteen on Codex, which brings its own `skill-creator`). Slash-c
 | **visual-explainer** | Turns content into a shareable HTML one-pager |
 | **here-now** | Publishes a file or folder to a live URL |
 | **daily-brief** | A morning brief from their notes and the web |
+| **handover** | A short note so someone else, or a fresh conversation, can pick up unfinished work |
 | **premortem** | Surfaces how a plan could fail before they commit |
 | **research-brief** · **slides** · **canvas-design** · **pdf-create** · **browser-agent** · **skill-creator** | See the README |
 

@@ -6,7 +6,7 @@ A **skill supplies a method**: instructions, examples and resources loaded when 
 
 **Fresh from the course?** After installing, your agent starts you a **checklist**, `fluency-checklist.md`, in your folder — the things in here that actually pay off, and which you've done. Ask it to work through the next one with you. Then browse [`course-notes/`](course-notes/) — the reference library, including [`agents-md-snippets.md`](course-notes/agents-md-snippets.md): standing instructions you paste into your orientation file once so you stop asking for the same things by hand.
 
-Try the [Briefing Adviser exercise](course-notes/exercises/README.md#briefing-adviser). Use a short proposal and its evidence to see the difference between running one skill yourself and handing the whole question to a separate worker that carries three.
+Try the [Briefing Adviser exercise](course-notes/subagents.md#try-it-the-briefing-adviser). Use a short proposal and its evidence to see the difference between running one skill yourself and handing the whole question to a separate worker that carries three.
 
 ## Install (let your agent do it)
 
@@ -14,7 +14,7 @@ No GitHub account needed — this page is public. First, open the folder you wan
 
 > **"Read the AGENTS.md at this link and install the kit in this folder."**
 
-Your agent does the rest: it downloads the kit, follows [`AGENTS.md`](AGENTS.md), and installs 20 skills and 3 optional workers (19 skills on Codex — Codex ships its own first-party skill-creator, so the kit doesn’t duplicate it) in the folder you have open. They're yours to read and edit: see [Where your skills and agents are](#where-your-skills-and-agents-are). When it's done, it'll tell you what to try first.
+Your agent does the rest: it downloads the kit, follows [`AGENTS.md`](AGENTS.md), and installs 21 skills and 4 optional workers (20 skills on Codex — Codex ships its own first-party skill-creator, so the kit doesn’t duplicate it) in the folder you have open. They're yours to read and edit: see [Where your skills and agents are](#where-your-skills-and-agents-are). When it's done, it'll tell you what to try first.
 
 Already downloaded the kit (the green **Code → Download ZIP** button)? Same idea — tell your agent: *"I've downloaded the fluency kit to my Downloads folder — install it in this folder."* (Took the course earlier and still have last time's copy? Just paste the link above instead — your agent grabs the current version, since the kit keeps improving.)
 
@@ -35,11 +35,11 @@ Everything goes in the folder you had open:
 
 ### Taking the AI Fluency · Agents course?
 
-The lessons use a set of fictional practice files, two practice skills and a subagent called the Briefing Adviser. Open your course folder in Claude Code and say:
+The lessons use the kit and a set of fictional practice files. Install the kit in your course folder first. Then, with that folder open in Claude Code, say:
 
 > **"Read the AGENTS.md at this link and add the Agents course practice files to this folder."**
 
-Your agent copies them from [`practice/agents-course/`](practice/agents-course/) into the folder you have open and leaves anything already there unchanged. Start a new session in that folder afterwards. [`READ-ME.md`](practice/agents-course/READ-ME.md) says which lesson uses which file.
+Your agent copies them from [`practice/agents-course/`](practice/agents-course/) into the folder you have open and leaves anything already there unchanged. [`READ-ME.md`](practice/agents-course/READ-ME.md) says which lesson uses which file.
 
 ### Installing again? Nothing of yours gets overwritten
 
@@ -70,13 +70,14 @@ The installer updates recognised stock copies, backs up replacements, and preser
 
 </details>
 
-## The three optional workers
+## The four optional workers
 
 | Worker | Use when | Method supplied by |
 |---|---|---|
 | **critical-reviewer** | A substantial argument needs a fresh reasoning review | `critical-review` skill |
 | **fact-checker** | A substantial or explicitly independent factual audit needs a separate context | `fact-check` skill |
 | **vault-librarian** | Broad discovery across many files would crowd the main conversation | `find-notes` skill |
+| **briefing-adviser** | You ask for the Briefing Adviser: one recommendation on a proposal and its evidence | `fact-check`, `critical-review` and `proofread` skills |
 
 A separate worker can use a different model if configured. A fresh context can reduce carry-over from drafting, but does not guarantee unbiased or accurate findings. For an independent review, pass the draft, brief and evidence without the drafting conversation.
 
@@ -93,6 +94,7 @@ A separate worker can use a different model if configured. A fresh context can r
 | **find-notes** | Finds relevant files and earlier work | Direct lookup; optional broad-search worker |
 | **web-research** | Retrieves web, academic and statistical evidence | Direct research; optional parallel strands |
 | **research-brief** | Synthesises evidence into a cited briefing | Uses `web-research`; main agent owns synthesis |
+| **handover** | Writes or picks up a short note so someone else, or a fresh conversation, can continue unfinished work | Main conversation |
 | **premortem** | Examines how a plan could fail | Main conversation |
 | **daily-brief** | Calendar, important inbox items and one research item | Uses `find-notes` and `web-research` as needed |
 | **verify-work** | Checks delivery against the original requirements | Fresh reviewers; states when independent checking is unavailable |
@@ -149,16 +151,16 @@ Short how-tos for the questions that came up most in the course — written so y
 
 | Location | Contents |
 |---|---|
-| `.claude/skills/` | 20 Claude skills and their supporting resources |
-| `.claude/agents/` | 3 optional Claude workers |
-| `.agents/skills/` | 19 Codex skills; no duplicate skill creator |
-| `.codex/agents/` | 3 optional Codex workers |
+| `.claude/skills/` | 21 Claude skills and their supporting resources |
+| `.claude/agents/` | 4 optional Claude workers |
+| `.agents/skills/` | 20 Codex skills; no duplicate skill creator |
+| `.codex/agents/` | 4 optional Codex workers |
 | `.codex/config.toml` | Optional compatibility registry; no permission changes |
 | `scripts/` | Safe installer and previous stock manifests |
 | `tests/` | Installer and catalogue consistency tests (`python3 -m unittest discover -s tests`) |
 | `fluency-checklist.md` | Progress template; installed live copies are preserved |
 | `course-notes/` | 14 topic modules plus standing-instruction snippets |
-| `practice/agents-course/` | Practice files, two practice skills and the Briefing Adviser for the AI Fluency · Agents course |
+| `practice/agents-course/` | Fictional practice files for the AI Fluency · Agents course |
 | `guides/` and `mcp/` | Practical guides and external-connection setup |
 
 ## Claude Code vs. Codex

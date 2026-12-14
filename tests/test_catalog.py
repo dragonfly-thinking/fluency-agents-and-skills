@@ -7,8 +7,9 @@ import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKERS = {'critical-reviewer': 'critical-review', 'fact-checker': 'fact-check',
-           'vault-librarian': 'find-notes'}
+WORKERS = {'critical-reviewer': ['critical-review'], 'fact-checker': ['fact-check'],
+           'vault-librarian': ['find-notes'],
+           'briefing-adviser': ['fact-check', 'critical-review', 'proofread']}
 
 class CatalogTests(unittest.TestCase):
     def test_skill_names_match_directories_and_readme(self):
@@ -58,16 +59,19 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual({p.stem for p in (ROOT / '.codex/agents').glob('*.toml')}, set(WORKERS))
         registry = tomllib.loads((ROOT / '.codex/config.toml').read_text())['agents']
         self.assertEqual(set(registry), {name.replace('-', '_') for name in WORKERS})
-        for name, method in WORKERS.items():
+        for name, methods in WORKERS.items():
             claude = (ROOT / '.claude/agents' / (name + '.md')).read_text()
             self.assertIn('name: ' + name + '\n', claude)
-            self.assertIn('  - ' + method + '\n', claude)
+            for method in methods:
+                self.assertIn('  - ' + method + '\n', claude)
             codex = tomllib.loads((ROOT / '.codex/agents' / (name + '.toml')).read_text())
             role = name.replace('-', '_')
             self.assertEqual(codex['name'], role)
             self.assertEqual(registry[role]['config_file'], 'agents/' + name + '.toml')
             self.assertEqual(registry[role]['description'], codex['description'])
-            self.assertIn('.agents/skills/' + method + '/', codex['developer_instructions'])
-            self.assertTrue((ROOT / '.agents/skills' / method / 'SKILL.md').is_file())
+            self.assertEqual(codex['description'], re.search(r'^description: "(.*)"$', claude, re.M).group(1))
+            for method in methods:
+                self.assertIn('.agents/skills/' + method + '/', codex['developer_instructions'])
+                self.assertTrue((ROOT / '.agents/skills' / method / 'SKILL.md').is_file())
 
 if __name__ == '__main__': unittest.main()

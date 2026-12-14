@@ -1,7 +1,7 @@
 # Fluency Agents and Skills
 
 This repo is the **Fluency Agents and Skills** kit from the Dragonfly Thinking AI Fluency
-course — 20 skills and 3 optional workers, MCP setup guides, plain-English how-to guides (`guides/`), and the course notes. The
+course — 21 skills and 4 optional workers, MCP setup guides, plain-English how-to guides (`guides/`), and the course notes. The
 user took (or is taking) the course; this kit is what they walk away with.
 
 ## Key resources — know your way around
@@ -17,9 +17,13 @@ user took (or is taking) the course; this kit is what they walk away with.
 | `README.md` | The human-facing orientation — what everything is |
 | `AGENTS.md` | The install playbook — follow it when asked to set the kit up |
 
-## Maintaining the shared course exercises
+## Maintaining the Agents course practice files
 
-Maintain the [Briefing Adviser, handover and critical-review practice materials](course-notes/exercises/README.md) here. When an instructor changes one of them in the course, bring that change into these source files and update the course download, its practice pack and the matching on-page instructions together. Pin the course’s starter kit to the new source commit. `practice/agents-course/` is the course practice pack unpacked: when the pack changes in the course, replace this folder with the new pack’s contents. From this repository, run the [course materials check](scripts/check-course-materials.py) with the course directory as its argument.
+[`practice/agents-course/`](practice/agents-course/READ-ME.md) is the only home for the fictional records. The lessons also use the `handover` skill and the `briefing-adviser` worker, which are part of the main kit. Make every change in this repository first. Then update the copies the course offers: its loose downloads, its practice pack and the matching on-page text. Do not copy the course's pack back over that folder. The pack can carry extra download copies that do not belong there.
+
+The walk-through that uses the Briefing Adviser is in [Subagents](course-notes/subagents.md#try-it-the-briefing-adviser).
+
+When a kit skill changes, pin the course's starter kit to the new source commit. After any of these changes, run the [course materials check](scripts/check-course-materials.py) from this repository with the course directory as its argument.
 
 ## If the user asks you to install or set this up
 

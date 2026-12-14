@@ -8,7 +8,7 @@ A **skill supplies a method**: reusable instructions, examples and resources. A 
 
 Start with skills in the main conversation. Editing and planning often need the user's preferences, earlier decisions and ongoing back-and-forth. Moving them out can lose useful context and add handoffs.
 
-In the [Briefing Adviser exercise](exercises/README.md#briefing-adviser), run fact-check yourself in the main conversation. Then hand the whole question to the Briefing Adviser, a separate worker that carries three skills. Compare what you saw applied step by step with the one answer the worker brings back.
+To see the difference, [try the Briefing Adviser](#try-it-the-briefing-adviser).
 
 ## When separation helps
 
@@ -26,6 +26,7 @@ Workers may use the same or a different model. A separate context can reduce car
 | `critical-reviewer` (`critical_reviewer` in Codex) | `critical-review` reasoning lens | Fresh review of an argument or plan |
 | `fact-checker` (`fact_checker`) | `fact-check` | Substantial or explicitly independent factual audit |
 | `vault-librarian` (`vault_librarian`) | `find-notes` | Broad discovery across many candidate files |
+| `briefing-adviser` (`briefing_adviser`) | `fact-check`, `critical-review` and `proofread` | One recommendation on a proposal and its evidence, when the user asks for the Briefing Adviser |
 
 Writing Editor's method is in `proofread`; Project Planner's in `project-plan`; Web Searcher's in `web-research`. Simple edits, plans, known-file lookups and one-claim checks run directly. For substantial parallel web research, a general worker can use `web-research` with a bounded question; it does not need a permanent named persona.
 
@@ -42,6 +43,19 @@ Keep findings in the main project record when useful. Read-only search/review wo
 Run `proofread` on a short draft and show that the skill supplies the editing method directly. Then use `verify-work` on a substantial finished deliverable: the skill organises fresh workers to check requirements. Explain why that second task benefits from separation.
 
 For a critical-reviewer exercise, compare a same-context review with a source-only review. Compare the quality of the findings; do not assume more objections means a better review. Preserve the user's judgement.
+
+## Try it: the Briefing Adviser
+
+Should you take a proposal to Friday’s meeting? The Briefing Adviser is a separate worker that carries three skills: [fact-check](../.claude/skills/fact-check/SKILL.md), [critical-review](../.claude/skills/critical-review/SKILL.md) and [proofread](../.claude/skills/proofread/SKILL.md). Its [worker file](../.claude/agents/briefing-adviser.md) is installed with the kit. The records are in the [Agents course practice files](../practice/agents-course/READ-ME.md).
+
+1. Read the [meeting-free Wednesday proposal](../practice/agents-course/meeting-free-proposal.txt) and the [six trial responses](../practice/agents-course/meeting-free-responses.txt). Write down what you would recommend.
+2. Run one skill yourself. Use fact-check on the two records in your own conversation and watch the method being applied.
+3. Ask your agent to hand the whole question to the Briefing Adviser with only the two records: “Is the proposal ready to take to Friday’s meeting, and how would you word the recommendation?” Ask to see the brief it received and which skills it used.
+4. Compare its recommendation with your own check and your first view. Decide what to take to the meeting.
+
+If your app cannot start a separate worker, open a fresh chat yourself. Give it the two records and ask the same question. Add: “Use only these records. Check the claims against the evidence, then the reasoning and the alternatives. Give me your recommendation, the strongest reason to disagree and one question for me.”
+
+For another decision, use the [workshop proposal and venue quote](../practice/agents-course/workshop-budget.txt). Ask whether the team can book the workshop on the terms proposed.
 
 ## Sources and maintenance
 

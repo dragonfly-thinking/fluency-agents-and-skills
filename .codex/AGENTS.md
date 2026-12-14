@@ -1,6 +1,6 @@
 # Fluency kit for Codex
 
-Use `.agents/skills/` for the 19 portable skills and `.codex/agents/` for three optional workers. The skill methods are aligned with Claude's 20-skill set; Codex provides its own skill creator.
+Use `.agents/skills/` for the 20 portable skills and `.codex/agents/` for four optional workers. The skill methods are aligned with Claude's 21-skill set; Codex provides its own skill creator.
 
 ## Methods and workers
 
@@ -12,6 +12,8 @@ Use `.agents/skills/` for the 19 portable skills and `.codex/agents/` for three 
 | Argument review | `critical-review` | `critical_reviewer` for a fresh reasoning review |
 | Claim verification | `fact-check` | `fact_checker` for a substantial or independent audit |
 | File discovery | `find-notes` | `vault_librarian` for broad exploration |
+| Handing over unfinished work | `handover` | None needed |
+| Advice on a proposal | `fact-check`, `critical-review`, `proofread` | `briefing_adviser` when the user asks for it |
 | Delivery verification | `verify-work` | General reviewers for completeness/fitness; fact_checker for factual correctness |
 
 Workers load the skill method instead of duplicating it in their TOMLs. Pass source material and a bounded brief. For an independent review, do not fork the drafting conversation; account for inherited instructions or memory. A fresh context is not proof of unbiased judgement.

@@ -2,6 +2,10 @@
 # Merge only missing roles after backing up the existing user config.
 # Never overwrite user settings or change network permissions during installation.
 
+[agents.briefing_adviser]
+description = "Use when the user asks for the Briefing Adviser: a separate adviser that reads a proposal and its evidence and returns one recommendation for a meeting."
+config_file = "agents/briefing-adviser.toml"
+
 [agents.critical_reviewer]
 description = "Use only for a fresh, separately scoped reasoning review of a substantial argument or an explicitly independent critical review. Routine counterarguments use critical-review in the main conversation."
 config_file = "agents/critical-reviewer.toml"
