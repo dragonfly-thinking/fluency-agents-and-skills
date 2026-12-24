@@ -25,6 +25,10 @@ The walk-through that uses the Briefing Adviser is in [Subagents](course-notes/s
 
 When a kit skill changes, pin the course's starter kit to the new source commit. After any of these changes, run the [course materials check](scripts/check-course-materials.py) from this repository with the course directory as its argument.
 
+A check that stops before its first comparison has failed. Fix it before relying on its result. When a change removes or renames something the check reads, update the check in the same piece of work.
+
+The same script compares each lesson with the course's lesson pattern. Run it on a new or revised lesson before showing the wording to the instructor, and settle each point it lists. If the instructor agrees that a point should stay, add its exact message to `ACCEPTED` in the script.
+
 ## If the user asks you to install or set this up
 
 **Read [`AGENTS.md`](AGENTS.md) and follow it — don't install from memory.** There is no safe
