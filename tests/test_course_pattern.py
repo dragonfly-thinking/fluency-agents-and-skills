@@ -85,6 +85,8 @@ class PatternTests(unittest.TestCase):
             "four takeaways": (lambda lesson, blocks: blocks["keep"]["items"].append("d"), "4 takeaways"),
             "bold term": (set_text("why", "A **method** is reused."), "“method” is in bold"),
             "stale pointer": (trouble("Go back to **Set up**."), "“Set up”"),
+            "stale See pointer": (trouble("See **Set up**."), "“Set up”"),
+            "stale pointer in the outcome": (lambda lesson, blocks: lesson.update(outcome="You’ll follow “Old name”."), "“Old name”"),
             "stale quoted pointer": (trouble("Read the note under “Old heading”."), "“Old heading”"),
             "hidden Library title": (trouble("Use “A hidden title” in this Library."), "“A hidden title” in the Library"),
             "lesson heading sought in the Library": (trouble("Use “Check your review” in the Library."), "in the Library"),
@@ -106,11 +108,13 @@ class PatternTests(unittest.TestCase):
         def copying(text):
             return lambda lesson, blocks: blocks["steps"]["items"][0].update(text=text, prompt="Copy the key under “Nowhere”.")
         for text in ("Work on a copy of the file.", "Copy the request below.", "Copy and send the message below.",
-                     "Copy the request below and add it to your review.", "Copy the prompt. Then send it."):
+                     "Copy the request below and add it to your review.", "Copy the prompt. Then send it.",
+                     "First, copy and send the next message in the same conversation."):
             with self.subTest(text):
                 self.assertEqual(self.points(copying(text)), [])
         for text in ("Copy the key and send the request below.", "Then copy the review. Send the request below.",
-                     "Save or copy the three lines."):
+                     "Save or copy the three lines.", "Copy the request below, then copy your checked handover.",
+                     "Copy the key below and send the request.", "Before you open the new chat, copy your handover."):
             with self.subTest(text):
                 self.assertEqual(len(self.points(copying(text))), 1)
 
@@ -119,6 +123,38 @@ class PatternTests(unittest.TestCase):
             lesson["blocks"].append({"id": "tool", "type": "text", "slot": "task",
                                      "variants": {"claude": {"text": "Go back to **Nowhere**."}}})
         self.assertEqual(len(self.points(change)), 1)
+
+    def test_a_message_for_a_tool_that_cannot_do_it_is_checked_too(self):
+        def change(lesson, blocks):
+            lesson["blocks"].append({"id": "tool", "type": "text", "slot": "task",
+                                     "variants": {"copilot": {"unavailable": "Go back to “Nowhere”."}}})
+        self.assertEqual(len(self.points(change)), 1)
+
+    def test_each_tool_is_counted_on_its_own(self):
+        def versions(claude, chatgpt):
+            def change(lesson, blocks):
+                keep = next(b for b in lesson["blocks"] if b["id"] == "keep")
+                del keep["data"]
+                keep["variants"] = {"claude": {"items": claude}, "chatgpt": {"items": chatgpt}}
+            return change
+        self.assertEqual(self.points(versions(["a", "b", "c"], ["d", "e", "f"])), [])
+        self.assertEqual(self.points(versions(["a", "b", "c"], ["d", "e"])),
+                         ["Skills: 2 takeaways, where there should be three"])
+
+    def test_glossary_forms(self):
+        for term, entry in (("AI agent", "Agent"), ("Agent", "AI agent"), ("permission", "Permissions"), ("tools", "Tool")):
+            with self.subTest(term):
+                course = copy.deepcopy(GOOD)
+                course["pages"][0]["blocks"][0]["data"]["terms"].append({"term": entry})
+                course["pages"][1]["blocks"][0]["data"]["text"] = f"A **{term}** helps."
+                with tempfile.TemporaryDirectory() as folder:
+                    (Path(folder) / "course.json").write_text(json.dumps(course))
+                    self.assertEqual(course_check.pattern(Path(folder)), [])
+
+    def test_a_control_in_an_app_is_not_a_pointer(self):
+        def change(lesson, blocks):
+            blocks["trouble"]["items"][0].update(text="Open **Settings**. You may also see **Computer use**.")
+        self.assertEqual(self.points(change), [])
 
     def test_a_course_with_no_lessons_is_reported(self):
         self.assertEqual(len(self.points(lambda lesson, blocks: lesson.update(type="canvas"))), 1)
@@ -149,7 +185,7 @@ class CommandTests(unittest.TestCase):
             self.assertIn("a point", report)
 
     def test_a_check_that_stops_is_a_failure_and_the_other_still_runs(self):
-        code, report = self.run_command(mock.Mock(side_effect=KeyError("gone")), mock.Mock(return_value=["a point"]))
+        code, report = self.run_command(mock.Mock(side_effect=IndexError("gone")), mock.Mock(return_value=["a point"]))
         self.assertEqual(code, 1)
         self.assertIn("Cannot finish the compare check", report)
         self.assertIn("a point", report)

@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 from pathlib import Path
-from zipfile import BadZipFile, ZipFile
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = Path(".claude/skills")
@@ -49,6 +49,12 @@ def block_data(block):
     return [v for v in versions if isinstance(v, dict) and "unavailable" not in v]
 
 
+def data_for(block, tool):
+    """The one version of a block that a learner using this tool sees."""
+    data = (block.get("variants") or {}).get(tool, block.get("data"))
+    return data if isinstance(data, dict) and "unavailable" not in data else None
+
+
 def texts(value, key=None):
     """Every string in a block with the key it sits under."""
     if isinstance(value, str):
@@ -64,6 +70,11 @@ def texts(value, key=None):
 def plain(text):
     text = re.sub(r"[*`“”\"]", "", text).replace("’", "'")
     return re.sub(r"\s+", " ", text).strip().rstrip(".?!:,").lower()
+
+
+def term_key(term):
+    """The same key for “AI agent” and “Agent”, and for “Permission” and “Permissions”."""
+    return plain(term).removeprefix("ai ").removesuffix("s")
 
 
 def shown_names(pages):
@@ -91,18 +102,19 @@ QUOTED = r"(?:“([^”]+)”|\*\*([^*]+)\*\*)"
 POINTER = re.compile(
     r"\b(?:(under|use|see|open|follow)|(go back to|step \d+ (?:of|in)|choose next for))\s+" + QUOTED, re.I)
 LIBRARY_POINTER = re.compile(QUOTED + r"\s+in (?:this|the) library", re.I)
-# "Copy" as an instruction: at the start of a sentence or after a word such as "and" or "to". "A copy" is not one.
-COPY = re.compile(r"(?:^|[.!?:;]\s+|\b(?:and|or|then|to|can|you)\s+)copy\b([^.!?]*)", re.I)
+# "Copy" as an instruction: at the start of a sentence or clause, or after a word such as "and" or "to". "A copy" is not
+# one. The rest of the sentence is only looked at, so a second "copy" in it is found too.
+COPY = re.compile(r"(?:^|[.!?:;,]\s+|\b(?:and|or|then|to|can|you|first|next|now)\s+)copy\b(?=([^.!?]*))", re.I)
 # What is copied ends where the next action starts: "Copy the key, then send the request below" copies the key.
 NEXT_ACTION = re.compile(r",|;|\bthen\b|(?<=\w)\s+and\s+", re.I)
-COPIES_PROMPT = re.compile(r"\b(?:the|this)\s+(?:request|message|prompt)\b|\bbelow\b", re.I)
+COPIES_PROMPT = re.compile(r"^\s*(?:(?:the|this)\s+(?:next\s+)?(?:request|message|prompt|text)\b|below\b)", re.I)
 
 
 def pattern(course):
     """Points where a lesson departs from the lesson pattern, or that a person needs to look at."""
     pages = json.loads((course / "course.json").read_text())["pages"]
     kit_skills = {p.parent.name for p in (ROOT / SKILLS).glob("*/SKILL.md")}
-    glossary = {plain(part) for page in pages for block in page["blocks"] if block["type"] == "glossary"
+    glossary = {term_key(part) for page in pages for block in page["blocks"] if block["type"] == "glossary"
                 for data in block_data(block) for entry in data["terms"] for part in entry["term"].split(" or ")}
     in_lessons, in_library = shown_names(pages)
     points = []
@@ -117,10 +129,6 @@ def pattern(course):
             if not condition:
                 points.append(f"{name}: {message}")
 
-        def in_slots(*slots):
-            return [(block, data) for block in page["blocks"] if block.get("slot") in slots
-                    for data in block_data(block)]
-
         headings = (page.get("data") or {}).get("headings", {})
         for slot, form, wanted in (("purpose", r"What (?:is|are) .+\?", "What is [X]?"),
                                    ("understand", r".+\?", "a question, such as How does [X] work?"),
@@ -134,55 +142,64 @@ def pattern(course):
 
         check(re.match(r"You[’']ll ", page.get("outcome", "")), "the outcome should begin “You’ll”")
 
-        ideas = [item["title"] for block, data in in_slots("understand") if block["type"] == "sections"
-                 for item in data["items"]]
-        ideas += [data["title"] for block, data in in_slots("understand") if block["type"] == "text" and data.get("title")]
-        check(len(ideas) <= 3, f"{len(ideas)} ideas, where the most is three")
+        # Count what one learner sees: each tool's version on its own.
+        for tool in sorted({t for block in page["blocks"] for t in block.get("variants") or {}}) or [None]:
+            seen = [(block, data_for(block, tool)) for block in page["blocks"]]
 
-        example = [text for _, data in in_slots("ready", "task") for _, text in texts(data)]
-        used = sorted(skill for skill in kit_skills
-                      if any(re.search(rf"[`/]{re.escape(skill)}(?![\w-])", text) for text in example))
-        check(len(used) == 1, "the worked example should name one kit skill. It names " + (", ".join(used) or "none"))
+            def in_slots(*slots):
+                return [(block, data) for block, data in seen if data and block.get("slot") in slots]
 
-        ticks = sum(len(data["items"]) for block, data in in_slots("check") if block["type"] == "checklist")
-        check(ticks >= 3, f"{ticks} ticks in the check, where the fewest is three")
-        check(any(plain(data.get("title", "")) == "if it does not work" for _, data in in_slots("apply")),
-              "Apply it has no “If it does not work”")
-        kept = sum(len(data["items"]) for block, data in in_slots("wrap") if block["type"] == "list")
-        check(kept == 3, f"{kept} takeaways, where there should be three")
+            ideas = [item["title"] for block, data in in_slots("understand") if block["type"] == "sections"
+                     for item in data["items"]]
+            ideas += [data["title"] for block, data in in_slots("understand") if block["type"] == "text" and data.get("title")]
+            check(len(ideas) <= 3, f"{len(ideas)} ideas, where the most is three")
 
-        bold = {term for _, data in in_slots("purpose", "understand") for _, text in texts(data)
-                for term in re.findall(r"\*\*([^*]+)\*\*", text)}
-        for term in sorted(bold, key=str.lower):
-            word = plain(term).removeprefix("ai ")
-            check({word, word.removesuffix("s")} & glossary, f"“{term}” is in bold and not in the glossary")
+            example = [text for _, data in in_slots("ready", "task") for _, text in texts(data)]
+            used = sorted(skill for skill in kit_skills
+                          if any(re.search(rf"[`/]{re.escape(skill)}(?![\w-])", text) for text in example))
+            check(len(used) == 1, "the worked example should name one kit skill. It names " + (", ".join(used) or "none"))
+
+            ticks = sum(len(data["items"]) for block, data in in_slots("check") if block["type"] == "checklist")
+            check(ticks >= 3, f"{ticks} ticks in the check, where the fewest is three")
+            check(any(plain(data.get("title", "")) == "if it does not work" for _, data in in_slots("apply")),
+                  "Apply it has no “If it does not work”")
+            kept = sum(len(data["items"]) for block, data in in_slots("wrap") if block["type"] == "list")
+            check(kept == 3, f"{kept} takeaways, where there should be three")
+
+            bold = {term for _, data in in_slots("purpose", "understand") for _, text in texts(data)
+                    for term in re.findall(r"\*\*([^*]+)\*\*", text)}
+            for term in sorted(bold, key=str.lower):
+                check(term_key(term) in glossary, f"“{term}” is in bold and not in the glossary")
 
     for page in pages:
+        visible = [text for part in ("outcome", "teaser", "needs") for _, text in texts(page.get(part))]
+        for block in page["blocks"]:
+            for key, text in texts([block.get("data"), block.get("variants")]):
+                if key != "prompt" and not (block["type"] == "prompt" and key == "text"):  # those are words for the agent
+                    visible.append(text)
+        for text in visible:
+            to_library = [m[1] or m[2] for m in LIBRARY_POINTER.finditer(text)]
+            for target in to_library:
+                if plain(target) not in in_library:
+                    points.append(f"{page['title']}: points to “{target}” in the Library, which does not show that name")
+            for m in POINTER.finditer(text):
+                target = m[3] or m[4]
+                # Bold after "use", "open" or "you may see" marks a control in an app, not a place in the course.
+                if m[4] and m[1] and m[1] != "See" and m[1].lower() not in ("under", "follow"):
+                    continue
+                if target not in to_library and plain(target) not in in_lessons | in_library:
+                    points.append(f"{page['title']}: points to “{target}”, which is not a name shown in the course")
         for block in page["blocks"]:
             for data in block_data(block):
-                for key, text in texts(data):
-                    if key == "prompt" or (block["type"] == "prompt" and key == "text"):
-                        continue  # words for the agent
-                    to_library = {m.start(): m[1] or m[2] for m in LIBRARY_POINTER.finditer(text)}
-                    for start, target in to_library.items():
-                        if plain(target) not in in_library:
-                            points.append(f"{page['title']}: points to “{target}” in the Library, which does not show that name")
-                    for m in POINTER.finditer(text):
-                        target = m[3] or m[4]
-                        # After "use" or "open", bold usually marks a control in an app, not a place in the course.
-                        if m[4] and m[1] and m[1].lower() not in ("under", "follow"):
-                            continue
-                        if target not in to_library.values() and plain(target) not in in_lessons | in_library:
-                            points.append(f"{page['title']}: points to “{target}”, which is not a name shown in the course")
                 for step in data.get("items", [data]):
                     if not (isinstance(step, dict) and step.get("prompt")):
                         continue
                     for m in COPY.finditer(step.get("text") or ""):
-                        joined = re.sub(r"^\s*(?:,\s*)?and\s+\w+\s+", " ", m[1])  # "Copy and send the message below"
+                        joined = re.sub(r"^\s*,?\s*and\s+\w+\s+", " ", m[1])  # "Copy and send the message below"
                         copied = NEXT_ACTION.split(joined)[0]
                         if not COPIES_PROMPT.search(copied):
-                            points.append(f"{page['title']}: “{step.get('title')}” asks the learner to copy"
-                                          f"{m[1]}, and has a prompt to copy as well. Check that one does not replace the other")
+                            points.append(f"{page['title']}: “{step.get('title')}” asks the learner to copy{copied.rstrip()}, "
+                                          "and has a prompt to copy as well. Check that one does not replace the other")
     return [point for point in dict.fromkeys(points) if point not in ACCEPTED]
 
 
@@ -280,7 +297,7 @@ def main():
             (pattern, "Points to settle in the lessons:", "The lessons follow the lesson pattern.")):
         try:
             found = verify(args.course)
-        except (OSError, KeyError, TypeError, BadZipFile, ValueError) as exc:
+        except Exception as exc:  # whatever stops a check, report it and still run the other
             found, heading = [f"{type(exc).__name__}: {exc}"], f"Cannot finish the {verify.__name__} check. Fix this first:"
         if found:
             failed = True
